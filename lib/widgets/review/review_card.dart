@@ -1,6 +1,6 @@
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/widgets/review/review_star.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ReviewCard extends StatelessWidget {
   const ReviewCard({super.key, required this.review});
