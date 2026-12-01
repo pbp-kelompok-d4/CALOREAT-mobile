@@ -1,25 +1,29 @@
+import 'package:caloreat_mobile/widgets/review/star_rating_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReviewsForm extends StatefulWidget {
   const ReviewsForm({super.key});
 
   @override
-  State<ReviewsForm> createState() => _ReviewsForm();
+  State<ReviewsForm> createState() => _ReviewsFormState();
 }
 
-class _ReviewsForm extends State<ReviewsForm> {
+class _ReviewsFormState extends State<ReviewsForm> {
   final _formKey = GlobalKey<FormState>();
 
+  int _rating = 5;
   String _reviewsContent = '';
+
+  String get selectedStarString => StarRatingPicker.toStarString(_rating);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Add New Reviews'),
+        title: const Text('Add New Reviews'),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(18),
         child: Container(
           width: double.infinity,
@@ -29,64 +33,65 @@ class _ReviewsForm extends State<ReviewsForm> {
             border: Border.all(color: Theme.of(context).colorScheme.outline),
             borderRadius: BorderRadius.circular(28),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Share your experience',
-                style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 30,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Tell others what you like about Caloreat or what could be better.',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium!.copyWith(fontSize: 16),
-              ),
-              const SizedBox(height: 5),
-              Form(
-                key: _formKey,
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(0),
-                        child: TextFormField(
-                          minLines: 5,
-                          maxLines: null,
-                          keyboardType: TextInputType.multiline,
-                          textAlignVertical: TextAlignVertical.top,
-                          decoration: InputDecoration(
-                            hintText: 'Your review here!',
-                            labelText: 'Your review',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          onChanged: (String? value) {
-                            setState(() {
-                              _reviewsContent = value!;
-                            });
-                          },
-                          validator: (String? value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Review cannot be empty!';
-                            } else if (value.length > 500) {
-                              return 'Review cannot be that long!';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                    ],
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Share your experience',
+                  style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 30,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  'Tell others what you like about Caloreat or what could be better.',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium!.copyWith(fontSize: 16),
+                ),
+                const SizedBox(height: 20),
+                StarRatingPicker(
+                  rating: _rating,
+                  onChanged: (value) {
+                    setState(() {
+                      _rating = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 20),
+                TextFormField(
+                  minLines: 5,
+                  maxLines: null,
+                  maxLength: 500,
+                  keyboardType: TextInputType.multiline,
+                  textAlignVertical: TextAlignVertical.top,
+                  decoration: InputDecoration(
+                    hintText: 'Your review here!',
+                    labelText: 'Your review',
+                    counterText: '${_reviewsContent.length} / 500',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onChanged: (String value) {
+                    setState(() {
+                      _reviewsContent = value;
+                    });
+                  },
+                  validator: (String? value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Review cannot be empty!';
+                    } else if (value.length > 500) {
+                      return 'Review cannot be that long!';
+                    }
+                    return null;
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
