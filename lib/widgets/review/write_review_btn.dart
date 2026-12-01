@@ -1,3 +1,4 @@
+import 'package:caloreat_mobile/screens/reviews/reviews_form.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WriteReviewBtn extends StatelessWidget {
@@ -11,7 +12,12 @@ class WriteReviewBtn extends StatelessWidget {
         width: double.infinity,
         height: 40,
         child: FilledButton(
-          onPressed: null,
+          onPressed: () => {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ReviewsForm()),
+            ),
+          },
           style: ButtonStyle(
             backgroundColor: WidgetStatePropertyAll<Color?>(
               Theme.of(context).colorScheme.primary,
