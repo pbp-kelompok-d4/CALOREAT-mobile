@@ -1,4 +1,6 @@
+import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/widgets/review/star_rating_picker.dart';
+import 'package:caloreat_mobile/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReviewsForm extends StatefulWidget {
@@ -18,7 +20,21 @@ class _ReviewsFormState extends State<ReviewsForm> {
 
   String get selectedStarString => StarRatingPicker.toStarString(_rating);
 
-  Future<void> _submit() async {}
+  Future<void> _submit() async {
+    if (_formKey.currentState?.validate() != true) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final newReview = Review(
+      content: _reviewsContent,
+      star: selectedStarString,
+    );
+
+    showReviewSnackBar(context, message: 'Review submitted successfully.');
+    Navigator.pop(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +110,7 @@ class _ReviewsFormState extends State<ReviewsForm> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 10,),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -134,7 +150,7 @@ class _ReviewsFormState extends State<ReviewsForm> {
                       ),
                     ),
                   ],
-                )
+                ),
               ],
             ),
           ),
