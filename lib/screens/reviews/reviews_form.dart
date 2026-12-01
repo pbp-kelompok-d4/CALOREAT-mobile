@@ -11,10 +11,14 @@ class ReviewsForm extends StatefulWidget {
 class _ReviewsFormState extends State<ReviewsForm> {
   final _formKey = GlobalKey<FormState>();
 
+  bool _isSubmitting = false;
+
   int _rating = 5;
   String _reviewsContent = '';
 
   String get selectedStarString => StarRatingPicker.toStarString(_rating);
+
+  Future<void> _submit() async {}
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +94,47 @@ class _ReviewsFormState extends State<ReviewsForm> {
                     return null;
                   },
                 ),
+                const SizedBox(height: 10,),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    ElevatedButton(
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStateProperty.all(
+                          Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      onPressed: _isSubmitting ? null : _submit,
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              "Submit Review",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                    ),
+                    const SizedBox(width: 5),
+
+                    ElevatedButton(
+                      style: ButtonStyle(
+                        backgroundColor: WidgetStateProperty.all(Colors.red),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Text(
+                        "Cancel",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ],
+                )
               ],
             ),
           ),

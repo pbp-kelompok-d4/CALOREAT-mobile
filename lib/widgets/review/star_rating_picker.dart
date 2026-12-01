@@ -18,41 +18,11 @@ class StarRatingPicker extends StatelessWidget {
     return '${'★' * clamped}${'☆' * (maxStars - clamped)}';
   }
 
-  static String _ratingLabel(int rating) {
-    return switch (rating) {
-      1 => '1 / 5 · Poor',
-      2 => '2 / 5 · Fair',
-      3 => '3 / 5 · Good',
-      4 => '4 / 5 · Great!',
-      _ => '5 / 5 · Amazing!',
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Your rating',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              _ratingLabel(rating),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF8F6700),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -89,13 +59,6 @@ class StarRatingPicker extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          'Tap a star to rate (minimum 1 star)',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-          ),
-        ),
       ],
     );
   }
