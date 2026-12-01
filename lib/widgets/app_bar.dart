@@ -14,7 +14,7 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       toolbarHeight: 80,
       title: Transform.translate(
-        offset: const Offset(0, 8),
+        offset: const Offset(0, 1),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

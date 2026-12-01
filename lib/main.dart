@@ -2,6 +2,19 @@ import 'package:caloreat_mobile/screens/home.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+class AppColors {
+  static const Color background = Color(0xFFFAF9F6);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceSubtle = Color(0xFFF3F1EC);
+  static const Color primary = Color(0xFFF2B705);
+  static const Color primarySoft = Color(0xFFFFF3C4);
+  static const Color textPrimary = Color(0xFF161511);
+  static const Color textSecondary = Color(0xFF6B665C);
+  static const Color border = Color(0xFFE6E3DA);
+  static const Color success = Color(0xFF169C5E);
+  static const Color danger = Color(0xFFDC2626);
+}
+
 void main() {
   runApp(const MyApp());
 }
@@ -14,19 +27,29 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'CALOREAT',
       theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFFFFFAE9),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFEFB60A)),
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary)
+            .copyWith(
+              primary: AppColors.primary,
+              onPrimary: AppColors.textPrimary,
+              primaryContainer: AppColors.primarySoft,
+              surface: AppColors.surface,
+              onSurface: AppColors.textPrimary,
+              outline: AppColors.border,
+              error: AppColors.danger,
+            ),
         useMaterial3: true,
         fontFamily: GoogleFonts.outfit().fontFamily,
-
         textTheme: const TextTheme(
           titleLarge: TextStyle(
-            color: Color(0xFF2A2108),
+            color: AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
+          bodyMedium: TextStyle(color: AppColors.textPrimary),
+          bodySmall: TextStyle(color: AppColors.textSecondary),
         ),
       ),
-      home: MyHomePage(),
+      home: const MyHomePage(),
     );
   }
 }
