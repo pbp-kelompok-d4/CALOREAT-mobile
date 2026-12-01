@@ -25,8 +25,21 @@ class _ReviewsPageState extends State<ReviewsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBars(),
-      body: const Center(child: Text('Reviews Page')),
       bottomNavigationBar: const BottomNavBar(currentIndex: 4),
+      body: Center(
+        child: FutureBuilder<List<Review>>(
+          future: _reviewFuture,
+          builder: (context, snapshot) {
+            if (snapshot.hasData) {
+              return Text("Comments available");
+            } else if (snapshot.hasError) {
+              return Text('${snapshot.error}');
+            }
+
+            return const CircularProgressIndicator();
+          },
+        ),
+      ),
     );
   }
 }
