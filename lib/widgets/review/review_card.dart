@@ -1,7 +1,8 @@
 import 'package:caloreat_mobile/models/review.dart';
+import 'package:caloreat_mobile/widgets/review/review_star.dart';
 import 'package:flutter/material.dart';
 
-class ReviewCard extends  StatelessWidget {
+class ReviewCard extends StatelessWidget {
   const ReviewCard({super.key, required this.review});
 
   final Review review;
@@ -16,17 +17,35 @@ class ReviewCard extends  StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              review.customerName,
-              style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                fontWeight: FontWeight.bold
-              )
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  children: [
+                    Text(
+                      review.customerName,
+                      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                    Text(
+                      review.date,
+                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
+                        fontWeight: FontWeight.w100,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+                ReviewStar(starAmount: review.star),
+              ],
             ),
             const SizedBox(height: 8),
             Text(review.content),
           ],
-        )
-      )
+        ),
+      ),
     );
   }
 }

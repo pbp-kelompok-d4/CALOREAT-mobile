@@ -32,7 +32,6 @@ class _ReviewsPageState extends State<ReviewsPage> {
           future: _reviewFuture,
           builder: (context, snapshot) {
             if (snapshot.hasData) {
-
               final reviews = snapshot.data ?? const <Review>[];
 
               return ListView.builder(
@@ -44,7 +43,6 @@ class _ReviewsPageState extends State<ReviewsPage> {
                   return ReviewCard(review: review);
                 },
               );
-              
             } else if (snapshot.hasError) {
               return Text('${snapshot.error}');
             }
