@@ -52,7 +52,7 @@ class ApiClient {
 
   Future<Review> createReview(Review review, {required String token}) async {
     final response = await _client.post(
-      _uri('/api/v1/reviews'),
+      _uri('/api/v1/reviews/'),
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json; charset=UTF-8',
