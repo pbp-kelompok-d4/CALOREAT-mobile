@@ -29,10 +29,7 @@ class ApiClient {
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
       _uri('/api/v1/auth/token/'),
-      body: {
-        'username': username,
-        'password': password
-      }
+      body: {'username': username, 'password': password},
     );
     _ensureSuccess(response);
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -53,10 +50,7 @@ class ApiClient {
         .toList();
   }
 
-  Future<Review> createReview(
-    Review review, {
-    required String token,
-  }) async {
+  Future<Review> createReview(Review review, {required String token}) async {
     final response = await _client.post(
       _uri('/api/v1/reviews'),
       headers: {
@@ -64,7 +58,7 @@ class ApiClient {
         'Content-Type': 'application/json; charset=UTF-8',
         'Authorization': 'Token $token',
       },
-      body: jsonEncode(review.toJson())
+      body: jsonEncode(review.toJson()),
     );
     _ensureSuccess(response);
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
