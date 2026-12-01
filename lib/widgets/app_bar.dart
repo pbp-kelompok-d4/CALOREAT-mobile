@@ -57,6 +57,8 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
           ),
       ],
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
     );
   }
 }
