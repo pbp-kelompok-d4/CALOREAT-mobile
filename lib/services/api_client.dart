@@ -26,19 +26,70 @@ class ApiClient {
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-  Future<PortionGuideResponse> getPortionGuides({String? mealType}) async {
+  Future<PortionGuideResponse> getPortionGuides({
+    String? mealType,
+    String? token,
+  }) async {
     final uri = _uri('/api/v1/portion-guides/').replace(
       queryParameters: mealType == null ? null : {'meal_type': mealType},
     );
     final response = await _client.get(
       uri,
-      headers: const {'Accept': 'application/json'},
+      headers: {
+        'Accept': 'application/json',
+        if (token != null) 'Authorization': 'Token $token',
+      },
     );
     _ensureSuccess(response);
 
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     return PortionGuideResponse.fromJson(decoded);
   }
+
+  Future<PortionGuide> createPortionGuide(
+    Map<String, dynamic> guide, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/portion-guides/'),
+      headers: _jsonHeaders(token),
+      body: jsonEncode(guide),
+    );
+    _ensureSuccess(response);
+    return PortionGuide.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<PortionGuide> updatePortionGuide(
+    int guideId,
+    Map<String, dynamic> guide, {
+    required String token,
+  }) async {
+    final response = await _client.put(
+      _uri('/api/v1/portion-guides/$guideId/'),
+      headers: _jsonHeaders(token),
+      body: jsonEncode(guide),
+    );
+    _ensureSuccess(response);
+    return PortionGuide.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
+  }
+
+  Future<void> deletePortionGuide(int guideId, {required String token}) async {
+    final response = await _client.delete(
+      _uri('/api/v1/portion-guides/$guideId/'),
+      headers: {'Authorization': 'Token $token'},
+    );
+    _ensureSuccess(response);
+  }
+
+  Map<String, String> _jsonHeaders(String token) => {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json; charset=UTF-8',
+    'Authorization': 'Token $token',
+  };
 
   // Obtain token for authentication
   Future<String> obtainToken(String username, String password) async {

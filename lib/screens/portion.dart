@@ -5,7 +5,10 @@ import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PortionPage extends StatefulWidget {
-  const PortionPage({super.key});
+  const PortionPage({super.key, this.authToken, this.canManageGuides = false});
+
+  final String? authToken;
+  final bool canManageGuides;
 
   @override
   State<PortionPage> createState() => _PortionPageState();
@@ -27,21 +30,117 @@ class _PortionPageState extends State<PortionPage> {
   @override
   void initState() {
     super.initState();
-    _guidesFuture = _apiClient.getPortionGuides();
+    _guidesFuture = _apiClient.getPortionGuides(token: widget.authToken);
   }
 
   void _selectMeal(String? mealType) {
     if (_selectedMeal == mealType) return;
     setState(() {
       _selectedMeal = mealType;
-      _guidesFuture = _apiClient.getPortionGuides(mealType: mealType);
+      _guidesFuture = _apiClient.getPortionGuides(
+        mealType: mealType,
+        token: widget.authToken,
+      );
     });
   }
 
   void _retry() {
     setState(() {
-      _guidesFuture = _apiClient.getPortionGuides(mealType: _selectedMeal);
+      _guidesFuture = _apiClient.getPortionGuides(
+        mealType: _selectedMeal,
+        token: widget.authToken,
+      );
     });
+  }
+
+  Future<void> _createGuide() async {
+    final guideData = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => const _PortionGuideFormDialog(),
+    );
+    if (guideData == null || !mounted) return;
+
+    try {
+      await _apiClient.createPortionGuide(guideData, token: widget.authToken!);
+      _refreshGuides();
+      _showMessage('Portion guide created.');
+    } catch (_) {
+      _showMessage(
+        'Could not create the guide. Check staff access and try again.',
+      );
+    }
+  }
+
+  Future<void> _editGuide(PortionGuide guide) async {
+    final guideData = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => _PortionGuideFormDialog(guide: guide),
+    );
+    if (guideData == null || !mounted) return;
+
+    try {
+      await _apiClient.updatePortionGuide(
+        guide.id,
+        guideData,
+        token: widget.authToken!,
+      );
+      _refreshGuides();
+      _showMessage('Portion guide updated.');
+    } catch (_) {
+      _showMessage(
+        'Could not update the guide. Check staff access and try again.',
+      );
+    }
+  }
+
+  Future<void> _deleteGuide(PortionGuide guide) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete portion guide?'),
+        content: Text('“${guide.title}” will be removed.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFB3261E),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await _apiClient.deletePortionGuide(guide.id, token: widget.authToken!);
+      _refreshGuides();
+      _showMessage('Portion guide deleted.');
+    } catch (_) {
+      _showMessage(
+        'Could not delete the guide. Check staff access and try again.',
+      );
+    }
+  }
+
+  void _refreshGuides() {
+    setState(() {
+      _guidesFuture = _apiClient.getPortionGuides(
+        mealType: _selectedMeal,
+        token: widget.authToken,
+      );
+    });
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -82,8 +181,13 @@ class _PortionPageState extends State<PortionPage> {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                   sliver: SliverList.separated(
                     itemCount: response.guides.length,
-                    itemBuilder: (context, index) =>
-                        _GuideCard(guide: response.guides[index]),
+                    itemBuilder: (context, index) => _GuideCard(
+                      guide: response.guides[index],
+                      canManage:
+                          widget.canManageGuides && widget.authToken != null,
+                      onEdit: () => _editGuide(response.guides[index]),
+                      onDelete: () => _deleteGuide(response.guides[index]),
+                    ),
                     separatorBuilder: (_, _) => const SizedBox(height: 16),
                   ),
                 ),
@@ -92,6 +196,15 @@ class _PortionPageState extends State<PortionPage> {
         },
       ),
       bottomNavigationBar: const BottomNavBar(currentIndex: 3),
+      floatingActionButton: widget.canManageGuides && widget.authToken != null
+          ? FloatingActionButton.extended(
+              onPressed: _createGuide,
+              backgroundColor: const Color(0xFFEFB60A),
+              foregroundColor: const Color(0xFF2A2108),
+              icon: const Icon(Icons.add),
+              label: const Text('Add guide'),
+            )
+          : null,
     );
   }
 
@@ -265,9 +378,17 @@ class _PortionPageState extends State<PortionPage> {
 }
 
 class _GuideCard extends StatelessWidget {
-  const _GuideCard({required this.guide});
+  const _GuideCard({
+    required this.guide,
+    required this.canManage,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   final PortionGuide guide;
+  final bool canManage;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -308,6 +429,18 @@ class _GuideCard extends StatelessWidget {
                   children: [
                     _MealBadge(mealType: guide.mealType),
                     const Spacer(),
+                    if (canManage)
+                      PopupMenuButton<String>(
+                        tooltip: 'Manage guide',
+                        onSelected: (action) {
+                          if (action == 'edit') onEdit();
+                          if (action == 'delete') onDelete();
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'edit', child: Text('Edit')),
+                          PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        ],
+                      ),
                     if (guide.referenceKcal > 0)
                       Text(
                         '${guide.referenceKcal} kcal',
@@ -530,5 +663,245 @@ class _ImagePlaceholder extends StatelessWidget {
         color: Color(0xFFB5943B),
       ),
     );
+  }
+}
+
+class _PortionGuideFormDialog extends StatefulWidget {
+  const _PortionGuideFormDialog({this.guide});
+
+  final PortionGuide? guide;
+
+  @override
+  State<_PortionGuideFormDialog> createState() =>
+      _PortionGuideFormDialogState();
+}
+
+class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+  late final TextEditingController _vegetablesController;
+  late final TextEditingController _vegetablesGramsController;
+  late final TextEditingController _proteinController;
+  late final TextEditingController _proteinGramsController;
+  late final TextEditingController _carbohydratesController;
+  late final TextEditingController _carbohydratesGramsController;
+  late final TextEditingController _referenceKcalController;
+  late final TextEditingController _imageUrlController;
+  late String _mealType;
+
+  @override
+  void initState() {
+    super.initState();
+    final guide = widget.guide;
+    _titleController = TextEditingController(text: guide?.title ?? '');
+    _descriptionController = TextEditingController(
+      text: guide?.description ?? '',
+    );
+    _vegetablesController = TextEditingController(
+      text: guide?.vegetables ?? '',
+    );
+    _vegetablesGramsController = TextEditingController(
+      text: guide == null ? '' : '${guide.vegetablesGrams}',
+    );
+    _proteinController = TextEditingController(text: guide?.protein ?? '');
+    _proteinGramsController = TextEditingController(
+      text: guide == null ? '' : '${guide.proteinGrams}',
+    );
+    _carbohydratesController = TextEditingController(
+      text: guide?.carbohydrates ?? '',
+    );
+    _carbohydratesGramsController = TextEditingController(
+      text: guide == null ? '' : '${guide.carbohydratesGrams}',
+    );
+    _referenceKcalController = TextEditingController(
+      text: guide == null ? '' : '${guide.referenceKcal}',
+    );
+    _imageUrlController = TextEditingController(text: guide?.imageUrl ?? '');
+    _mealType = guide?.mealType ?? 'breakfast';
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _vegetablesController.dispose();
+    _vegetablesGramsController.dispose();
+    _proteinController.dispose();
+    _proteinGramsController.dispose();
+    _carbohydratesController.dispose();
+    _carbohydratesGramsController.dispose();
+    _referenceKcalController.dispose();
+    _imageUrlController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isEditing = widget.guide != null;
+    return AlertDialog(
+      title: Text(isEditing ? 'Edit portion guide' : 'Add portion guide'),
+      content: SizedBox(
+        width: 460,
+        height: 540,
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            children: [
+              TextFormField(
+                controller: _titleController,
+                maxLength: 120,
+                decoration: const InputDecoration(labelText: 'Title'),
+                validator: (value) => _required(value, 'Title'),
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: _mealType,
+                decoration: const InputDecoration(labelText: 'Meal'),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'breakfast',
+                    child: Text('Breakfast'),
+                  ),
+                  DropdownMenuItem(value: 'lunch', child: Text('Lunch')),
+                  DropdownMenuItem(value: 'dinner', child: Text('Dinner')),
+                  DropdownMenuItem(value: 'snack', child: Text('Snack')),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _mealType = value);
+                },
+              ),
+              TextFormField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(labelText: 'Description'),
+                minLines: 2,
+                maxLines: 4,
+                validator: (value) => _required(value, 'Description'),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Vegetables',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              TextFormField(
+                controller: _vegetablesController,
+                decoration: const InputDecoration(
+                  labelText: 'Portion description',
+                  hintText: 'e.g. Half the plate',
+                ),
+                validator: (value) => _required(value, 'Vegetable portion'),
+              ),
+              _gramsField(_vegetablesGramsController, 'Vegetable grams'),
+              const SizedBox(height: 12),
+              const Text(
+                'Protein',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              TextFormField(
+                controller: _proteinController,
+                decoration: const InputDecoration(
+                  labelText: 'Portion description',
+                  hintText: 'e.g. A quarter of the plate',
+                ),
+                validator: (value) => _required(value, 'Protein portion'),
+              ),
+              _gramsField(_proteinGramsController, 'Protein grams'),
+              const SizedBox(height: 12),
+              const Text(
+                'Carbohydrates',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              TextFormField(
+                controller: _carbohydratesController,
+                decoration: const InputDecoration(
+                  labelText: 'Portion description',
+                  hintText: 'e.g. A quarter of the plate',
+                ),
+                validator: (value) => _required(value, 'Carbohydrate portion'),
+              ),
+              _gramsField(_carbohydratesGramsController, 'Carbohydrate grams'),
+              _gramsField(
+                _referenceKcalController,
+                'Reference calories (kcal)',
+                suffix: 'kcal',
+              ),
+              TextFormField(
+                controller: _imageUrlController,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'Image URL (optional)',
+                ),
+                validator: _validOptionalUrl,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFFEFB60A),
+            foregroundColor: const Color(0xFF2A2108),
+          ),
+          child: Text(isEditing ? 'Save changes' : 'Create guide'),
+        ),
+      ],
+    );
+  }
+
+  Widget _gramsField(
+    TextEditingController controller,
+    String label, {
+    String suffix = 'g',
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(labelText: label, suffixText: suffix),
+      validator: (value) {
+        final grams = int.tryParse(value?.trim() ?? '');
+        if (grams == null || grams < 1 || grams > 2000) {
+          return 'Enter a value from 1 to 2000';
+        }
+        return null;
+      },
+    );
+  }
+
+  String? _required(String? value, String label) {
+    if (value == null || value.trim().isEmpty) return '$label is required';
+    return null;
+  }
+
+  String? _validOptionalUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      return 'Enter a valid image URL';
+    }
+    return null;
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.pop(context, <String, dynamic>{
+      'title': _titleController.text.trim(),
+      'meal_type': _mealType,
+      'description': _descriptionController.text.trim(),
+      'vegetables': _vegetablesController.text.trim(),
+      'vegetables_grams': int.parse(_vegetablesGramsController.text.trim()),
+      'protein': _proteinController.text.trim(),
+      'protein_grams': int.parse(_proteinGramsController.text.trim()),
+      'carbohydrates': _carbohydratesController.text.trim(),
+      'carbohydrates_grams': int.parse(
+        _carbohydratesGramsController.text.trim(),
+      ),
+      'reference_kcal': int.parse(_referenceKcalController.text.trim()),
+      'image_url': _imageUrlController.text.trim(),
+    });
   }
 }
