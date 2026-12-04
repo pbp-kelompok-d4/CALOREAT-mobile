@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:caloreat_mobile/config.dart';
+import 'package:caloreat_mobile/models/portion_guide.dart';
 import 'package:caloreat_mobile/models/review.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
@@ -24,6 +25,20 @@ class ApiClient {
   final String baseUrl;
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
+
+  Future<PortionGuideResponse> getPortionGuides({String? mealType}) async {
+    final uri = _uri('/api/v1/portion-guides/').replace(
+      queryParameters: mealType == null ? null : {'meal_type': mealType},
+    );
+    final response = await _client.get(
+      uri,
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return PortionGuideResponse.fromJson(decoded);
+  }
 
   // Obtain token for authentication
   Future<String> obtainToken(String username, String password) async {
