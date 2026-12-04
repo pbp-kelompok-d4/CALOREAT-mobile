@@ -918,8 +918,19 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
   String? _validOptionalUrl(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     final uri = Uri.tryParse(value.trim());
-    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-      return 'Enter a valid image URL';
+    final apiUri = Uri.tryParse(apiBaseUrl);
+    if (uri == null ||
+        apiUri == null ||
+        !uri.hasScheme ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.host != apiUri.host ||
+        uri.port != apiUri.port ||
+        uri.userInfo.isNotEmpty) {
+      final allowedHost = apiUri?.hasAuthority == true
+          ? '${apiUri!.host}:${apiUri.port}'
+          : 'the API server';
+      return 'Use an HTTP or HTTPS image URL from $allowedHost';
     }
     return null;
   }
