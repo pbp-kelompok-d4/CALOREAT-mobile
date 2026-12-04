@@ -33,22 +33,22 @@ Mengusung prinsip Sustainable Living, CALOREAT Mobile tidak hanya berfokus pada 
  
 | No | Endpoint | Method | Fungsi |
 |----|----------|--------|--------|
-| 1 | `/api/auth/register/` | `POST` | Membuat akun baru |
-| 2 | `/api/auth/login/` | `POST` | Memverifikasi email dan password, lalu mengembalikan token |
-| 3 | `/api/auth/logout/` | `POST` | Menghapus token di server (mengakhiri sesi) |
-| 4 | `/api/auth/me/` | `GET` | Mengambil data akun yang sedang login |
-| 5 | `/api/catalog/` | `GET` | Mengambil daftar katalog makanan, pencarian (`?q=`), pagination (`?page=`), serta detail makro dan mikronutrisi |
+| 1 | `/api/v1/auth/register/` | `POST` | Membuat akun baru |
+| 2 | `/api/v1/auth/token/` | `POST` | Memverifikasi username dan password, lalu mengembalikan token |
+| 3 | `/api/v1/auth/logout/` | `POST` | Menghapus token di server (mengakhiri sesi) |
+| 4 | `/api/v1/auth/me/` | `GET` | Mengambil data akun yang sedang login |
+| 5 | `/api/v1/catalog/` | `GET` | Mengambil daftar katalog makanan, pencarian (`?q=`), pagination (`?page=`), serta detail makro dan mikronutrisi |
 | 6 | `/api/v1/reviews/` | `GET` | Mengambil daftar ulasan pengguna, mendukung filter rating (`?star=1`–`5`) dan ulasan milik sendiri (`?mine=true`) |
 | 7 | `/api/v1/reviews/` | `POST` | Membuat ulasan baru untuk pengguna yang sedang login |
 | 8 | `/api/v1/reviews/<uuid:review_id>/` | `GET` | Mengambil detail satu ulasan berdasarkan `review_id` |
 | 9 | `/api/v1/reviews/<uuid:review_id>/` | `PUT` / `PATCH` | Mengedit ulasan |
 | 10 | `/api/v1/reviews/<uuid:review_id>/` | `DELETE` | Menghapus ulasan |
-| 11| `/portion-guides/` | GET, HEAD | Mengambil daftar panduan porsi. Bisa difilter dengan query `?meal_type=` (`breakfast`, `lunch`, `dinner`, `snack`). Respons berisi `nutrition_needs`, `meal_targets`, dan `guides`. Jika user login dan profil kalorinya lengkap, setiap guide memuat `personalized_portions`. Dapat diakses publik. |
-| 12 | `/portion-guides/` | POST | Membuat panduan porsi baru. Hanya untuk staff. Mengembalikan data guide dengan status 201. |
-| 13 | `/portion-guides/<guide_id>/` | GET, HEAD | Mengambil detail satu panduan porsi, termasuk `personalized_portions` jika tersedia. Dapat diakses publik. Mengembalikan 404 jika id tidak ditemukan. |
-| 14 | `/portion-guides/<guide_id>/` | PUT | Mengubah seluruh data panduan porsi (semua field wajib dikirim). Hanya untuk staff. |
-| 15 | `/portion-guides/<guide_id>/` | PATCH | Mengubah sebagian data panduan porsi (cukup kirim field yang diubah). Hanya untuk staff. |
-| 16 | `/portion-guides/<guide_id>/` | DELETE | Menghapus panduan porsi. Hanya untuk staff. Mengembalikan status 204 tanpa isi. |
+| 11 | `/api/v1/portion-guides/` | `GET`, `HEAD` | Mengambil daftar panduan porsi. Bisa difilter dengan query `?meal_type=` (`breakfast`, `lunch`, `dinner`, `snack`). Respons berisi `nutrition_needs`, `meal_targets`, dan `guides`. Jika user login dan profil kalorinya lengkap, setiap guide memuat `personalized_portions`. Dapat diakses publik. |
+| 12 | `/api/v1/portion-guides/` | `POST` | Membuat panduan porsi baru. Hanya untuk staff. Mengembalikan data guide dengan status 201. |
+| 13 | `/api/v1/portion-guides/<guide_id>/` | `GET`, `HEAD` | Mengambil detail satu panduan porsi, termasuk `personalized_portions` jika tersedia. Dapat diakses publik. Mengembalikan 404 jika id tidak ditemukan. |
+| 14 | `/api/v1/portion-guides/<guide_id>/` | `PUT` | Mengubah seluruh data panduan porsi (semua field wajib dikirim). Hanya untuk staff. |
+| 15 | `/api/v1/portion-guides/<guide_id>/` | `PATCH` | Mengubah sebagian data panduan porsi (cukup kirim field yang diubah). Hanya untuk staff. |
+| 16 | `/api/v1/portion-guides/<guide_id>/` | `DELETE` | Menghapus panduan porsi. Hanya untuk staff. Mengembalikan status 204 tanpa isi. |
 
 
 # Peran Pengguna Aplikasi
@@ -69,17 +69,17 @@ Bertanggung jawab atas pengelolaan konten dan moderasi data pada ekosistem CALOR
 
 ## Calorie Count API
 
-Base path: `/api/v1/` on the CALOREAT Django website. Authenticate using `POST /api/v1/auth/login/`, then send `Authorization: Token <token>` on the endpoints below. Requests and responses use JSON.
+Base path: `/api/v1/` on the CALOREAT Django website. Authenticate using `POST /api/v1/auth/token/`, then send `Authorization: Token <token>` on the endpoints below. Requests and responses use JSON.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | `/api/v1/calories/foods/search/?q=<query>&page=1` | Search Open Food Facts products |
-| GET | `/api/v1/calories/foods/barcode/<code>/` | Look up a product by barcode |
-| GET, POST | `/api/v1/calories/entries/` | List entries for `?date=YYYY-MM-DD`, or add an entry |
-| PATCH, DELETE | `/api/v1/calories/entries/<id>/` | Edit or remove an entry owned by the authenticated user |
-| GET | `/api/v1/calories/summary/?date=YYYY-MM-DD` | Get daily calories and macronutrients |
-| GET | `/api/v1/calories/summary/week/?end=YYYY-MM-DD` | Get a seven-day summary |
-| GET, PUT, PATCH | `/api/v1/calories/profile/` | Read or update calorie profile and calculated targets |
+| GET | `/api/v1/calorie/foods/search/?q=<query>&page=1` | Search Open Food Facts products |
+| GET | `/api/v1/calorie/foods/barcode/<code>/` | Look up a product by barcode |
+| GET, POST | `/api/v1/calorie/entries/` | List entries for `?date=YYYY-MM-DD`, or add an entry |
+| PATCH, DELETE | `/api/v1/calorie/entries/<id>/` | Edit or remove an entry owned by the authenticated user |
+| GET | `/api/v1/calorie/summary/?date=YYYY-MM-DD` | Get daily calories and macronutrients |
+| GET | `/api/v1/calorie/summary/week/?end=YYYY-MM-DD` | Get a seven-day summary |
+| GET, PUT, PATCH | `/api/v1/calorie/profile/` | Read or update calorie profile and calculated targets |
 
 To add an entry, send `meal`, `name`, `grams`, and `kcal_100g`; `date`, `brand`, `off_code`, `protein_100g`, `carbs_100g`, `fat_100g`, and `nutriscore` are optional. Profile fields: `sex`, `birth_date`, `height_cm`, `weight_kg`, `activity_level`, and `goal`. Entries and profile data are scoped to the authenticated account. Food search and barcode lookup use Open Food Facts and can be throttled.
 
