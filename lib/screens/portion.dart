@@ -1,4 +1,5 @@
 import 'package:caloreat_mobile/models/portion_guide.dart';
+import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
@@ -62,11 +63,17 @@ class _PortionPageState extends State<PortionPage> {
 
     try {
       await _apiClient.createPortionGuide(guideData, token: widget.authToken!);
+      if (!mounted) return;
       _refreshGuides();
       _showMessage('Portion guide created.');
     } catch (_) {
+      if (!mounted) return;
+      final refreshed = await _refreshGuidesAndWait();
+      if (!mounted) return;
       _showMessage(
-        'Could not create the guide. Check staff access and try again.',
+        refreshed
+            ? 'Could not confirm whether the guide was created. Check the refreshed list before retrying.'
+            : 'Could not confirm whether the guide was created. Refresh the list before retrying.',
       );
     }
   }
@@ -84,11 +91,17 @@ class _PortionPageState extends State<PortionPage> {
         guideData,
         token: widget.authToken!,
       );
+      if (!mounted) return;
       _refreshGuides();
       _showMessage('Portion guide updated.');
     } catch (_) {
+      if (!mounted) return;
+      final refreshed = await _refreshGuidesAndWait();
+      if (!mounted) return;
       _showMessage(
-        'Could not update the guide. Check staff access and try again.',
+        refreshed
+            ? 'Could not confirm whether the guide was updated. Check the refreshed list before retrying.'
+            : 'Could not confirm whether the guide was updated. Refresh the list before retrying.',
       );
     }
   }
@@ -119,11 +132,17 @@ class _PortionPageState extends State<PortionPage> {
 
     try {
       await _apiClient.deletePortionGuide(guide.id, token: widget.authToken!);
+      if (!mounted) return;
       _refreshGuides();
       _showMessage('Portion guide deleted.');
     } catch (_) {
+      if (!mounted) return;
+      final refreshed = await _refreshGuidesAndWait();
+      if (!mounted) return;
       _showMessage(
-        'Could not delete the guide. Check staff access and try again.',
+        refreshed
+            ? 'Could not confirm whether the guide was deleted. Check the refreshed list before retrying.'
+            : 'Could not confirm whether the guide was deleted. Refresh the list before retrying.',
       );
     }
   }
@@ -135,6 +154,20 @@ class _PortionPageState extends State<PortionPage> {
         token: widget.authToken,
       );
     });
+  }
+
+  Future<bool> _refreshGuidesAndWait() async {
+    final future = _apiClient.getPortionGuides(
+      mealType: _selectedMeal,
+      token: widget.authToken,
+    );
+    setState(() => _guidesFuture = future);
+    try {
+      await future;
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   void _showMessage(String message) {
@@ -393,10 +426,15 @@ class _GuideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUri = Uri.tryParse(guide.imageUrl);
+    final apiUri = Uri.tryParse(apiBaseUrl);
     final hasImage =
         imageUri != null &&
+        apiUri != null &&
         imageUri.hasScheme &&
-        (imageUri.scheme == 'https' || imageUri.scheme == 'http');
+        (imageUri.scheme == 'https' || imageUri.scheme == 'http') &&
+        imageUri.host == apiUri.host &&
+        imageUri.port == apiUri.port &&
+        imageUri.userInfo.isEmpty;
 
     return Card(
       margin: EdgeInsets.zero,
