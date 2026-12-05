@@ -116,16 +116,16 @@ class ApiClient {
         .toList();
   }
 
+  static const Duration _requestTimeout = Duration(seconds: 15);
+
   Future<Review> createReview(Review review, {required String token}) async {
-    final response = await _client.post(
-      _uri('/api/v1/reviews/'),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': 'Token $token',
-      },
-      body: jsonEncode(review.toJson()),
-    );
+    final response = await _client
+        .post(
+          _uri('/api/v1/reviews/'),
+          headers: _jsonHeaders(token),
+          body: jsonEncode(review.toJson()),
+        )
+        .timeout(_requestTimeout);
     _ensureSuccess(response);
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     return Review.fromJson(decoded);
