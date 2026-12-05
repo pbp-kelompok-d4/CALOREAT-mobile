@@ -28,7 +28,11 @@ class _ReviewsPageState extends State<ReviewsPage> {
     setState(() {
       _reviewFuture = future;
     });
-    await future;
+    try {
+      await future;
+    } catch (_) {
+      // Handled by FutureBuilder's error branch.
+    }
   }
 
   @override
@@ -47,6 +51,10 @@ class _ReviewsPageState extends State<ReviewsPage> {
               child: FutureBuilder<List<Review>>(
                 future: _reviewFuture,
                 builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
                   if (snapshot.hasData) {
                     final reviews = snapshot.data ?? const <Review>[];
                     return RefreshIndicator(
@@ -61,8 +69,42 @@ class _ReviewsPageState extends State<ReviewsPage> {
                         },
                       ),
                     );
-                  } else if (snapshot.hasError) {
-                    return Center(child: Text('${snapshot.error}'));
+                  }
+                  if (snapshot.hasError) {
+                    return RefreshIndicator(
+                      onRefresh: _reload,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '${snapshot.error}',
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 12),
+                                        ElevatedButton.icon(
+                                          onPressed: _reload,
+                                          icon: const Icon(Icons.refresh),
+                                          label: const Text('Retry'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                      ),
+                    );
                   }
                   return const Center(child: CircularProgressIndicator());
                 },
