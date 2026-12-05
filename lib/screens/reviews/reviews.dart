@@ -23,6 +23,14 @@ class _ReviewsPageState extends State<ReviewsPage> {
     _reviewFuture = context.read<ApiClient>().getReviews();
   }
 
+  Future<void> _reload() async {
+    final future = context.read<ApiClient>().getReviews();
+    setState(() {
+      _reviewFuture = future;
+    });
+    await future;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -32,7 +40,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            WriteReviewBtn(),
+            WriteReviewBtn(onReviewCreated: _reload),
             const SizedBox(height: 5),
             // Reviews list
             Expanded(
@@ -41,19 +49,22 @@ class _ReviewsPageState extends State<ReviewsPage> {
                 builder: (context, snapshot) {
                   if (snapshot.hasData) {
                     final reviews = snapshot.data ?? const <Review>[];
-                    return ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(12),
-                      itemCount: reviews.length,
-                      itemBuilder: (context, index) {
-                        final review = reviews[index];
-                        return ReviewCard(review: review);
-                      },
+                    return RefreshIndicator(
+                      onRefresh: _reload,
+                      child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.all(12),
+                        itemCount: reviews.length,
+                        itemBuilder: (context, index) {
+                          final review = reviews[index];
+                          return ReviewCard(review: review);
+                        },
+                      ),
                     );
                   } else if (snapshot.hasError) {
-                    return Text('${snapshot.error}');
+                    return Center(child: Text('${snapshot.error}'));
                   }
-                  return const CircularProgressIndicator();
+                  return const Center(child: CircularProgressIndicator());
                 },
               ),
             ),

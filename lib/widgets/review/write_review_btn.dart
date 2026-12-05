@@ -1,8 +1,12 @@
+import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews_form.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WriteReviewBtn extends StatelessWidget {
-  const WriteReviewBtn({super.key});
+  const WriteReviewBtn({super.key, this.onReviewCreated, this.token});
+
+  final VoidCallback? onReviewCreated;
+  final String? token;
 
   @override
   Widget build(BuildContext context) {
@@ -12,11 +16,16 @@ class WriteReviewBtn extends StatelessWidget {
         width: double.infinity,
         height: 40,
         child: FilledButton(
-          onPressed: () => {
-            Navigator.push(
+          onPressed: () async {
+            final created = await Navigator.push<Review>(
               context,
-              MaterialPageRoute(builder: (context) => const ReviewsForm()),
-            ),
+              MaterialPageRoute(
+                builder: (context) => ReviewsForm(token: token),
+              ),
+            );
+            if (created != null) {
+              onReviewCreated?.call();
+            }
           },
           style: ButtonStyle(
             backgroundColor: WidgetStatePropertyAll<Color?>(

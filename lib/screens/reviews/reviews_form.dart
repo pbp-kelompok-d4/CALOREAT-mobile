@@ -1,10 +1,15 @@
+import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/models/review.dart';
+import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/widgets/review/star_rating_picker.dart';
 import 'package:caloreat_mobile/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class ReviewsForm extends StatefulWidget {
-  const ReviewsForm({super.key});
+  const ReviewsForm({super.key, this.token});
+
+  final String? token;
 
   @override
   State<ReviewsForm> createState() => _ReviewsFormState();
@@ -22,18 +27,62 @@ class _ReviewsFormState extends State<ReviewsForm> {
 
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) return;
+    // temporary token
+    // final token = context.read<AuthState>().token;
+    final token = (widget.token != null && widget.token!.isNotEmpty)
+        ? widget.token!
+        : devToken;
+    if (token.isEmpty) {
+      showReviewSnackBar(
+        context,
+        message: 'Please log in first to submit a review.',
+      );
+      return;
+    }
 
     setState(() {
       _isSubmitting = true;
     });
 
     final newReview = Review(
-      content: _reviewsContent,
+      content: _reviewsContent.trim(),
       star: selectedStarString,
     );
 
-    showReviewSnackBar(context, message: 'Review submitted successfully.');
-    Navigator.pop(context);
+    try {
+      final created = await context.read<ApiClient>().createReview(
+        newReview,
+        token: token,
+      );
+      if (!mounted) return;
+
+      showReviewSnackBar(context, message: 'Review submitted successfully.');
+      Navigator.pop(context, created);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+
+      final message = switch (e.statusCode) {
+        401 => 'Session expired. Please log in again.',
+        403 => 'Admin accounts cannot submit reviews.',
+        409 =>
+          'You already submitted a review. Delete it before adding a new one.',
+        400 => 'Invalid review input. Please check your text and rating.',
+        _ => 'Failed to submit review (${e.statusCode}).',
+      };
+      showReviewSnackBar(context, message: message);
+    } catch (_) {
+      if (!mounted) return;
+      showReviewSnackBar(
+        context,
+        message: 'Could not reach the server. Check your connection.',
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
 
   @override
