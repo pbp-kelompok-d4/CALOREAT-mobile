@@ -10,34 +10,22 @@ class WriteReviewBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: SizedBox(
-        width: double.infinity,
-        height: 40,
-        child: FilledButton(
-          onPressed: () async {
-            final created = await Navigator.push<Review>(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ReviewsForm(token: token),
-              ),
-            );
-            if (created != null) {
-              onReviewCreated?.call();
-            }
-          },
-          style: ButtonStyle(
-            backgroundColor: WidgetStatePropertyAll<Color?>(
-              Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          child: Text(
-            'Write a review',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
-      ),
+    final colorScheme = Theme.of(context).colorScheme;
+    return FloatingActionButton(
+      tooltip: 'Write a review',
+      shape: const CircleBorder(),
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+      onPressed: () async {
+        final created = await Navigator.push<Review>(
+          context,
+          MaterialPageRoute(builder: (context) => ReviewsForm(token: token)),
+        );
+        if (created != null) {
+          onReviewCreated?.call();
+        }
+      },
+      child: const Icon(Icons.add, size: 28),
     );
   }
 }
