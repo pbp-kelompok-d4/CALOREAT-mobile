@@ -58,10 +58,13 @@ class _ReviewsPageState extends State<ReviewsPage> {
                   if (snapshot.hasData) {
                     final reviews = snapshot.data ?? const <Review>[];
                     return RefreshIndicator(
+                      displacement: 56,
                       onRefresh: _reload,
                       child: ListView.builder(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(12),
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 48),
                         itemCount: reviews.length,
                         itemBuilder: (context, index) {
                           final review = reviews[index];
@@ -72,11 +75,14 @@ class _ReviewsPageState extends State<ReviewsPage> {
                   }
                   if (snapshot.hasError) {
                     return RefreshIndicator(
+                      displacement: 56,
                       onRefresh: _reload,
                       child: LayoutBuilder(
                         builder: (context, constraints) =>
                             SingleChildScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
+                              physics: const BouncingScrollPhysics(
+                                parent: AlwaysScrollableScrollPhysics(),
+                              ),
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(
                                   minHeight: constraints.maxHeight,
