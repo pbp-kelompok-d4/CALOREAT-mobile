@@ -10,3 +10,7 @@ const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'http://10.0.2.2:8000',
 );
+
+/// Optional development auth token passed via `--dart-define=DEV_TOKEN=...`
+/// for testing authenticated endpoints before `AuthState` is wired up.
+const String devToken = String.fromEnvironment('DEV_TOKEN');

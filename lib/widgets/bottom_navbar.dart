@@ -2,7 +2,7 @@ import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/screens/catalog.dart';
 import 'package:caloreat_mobile/screens/home.dart';
 import 'package:caloreat_mobile/screens/portion.dart';
-import 'package:caloreat_mobile/screens/reviews.dart';
+import 'package:caloreat_mobile/screens/reviews/reviews.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BottomNavBar extends StatelessWidget {
