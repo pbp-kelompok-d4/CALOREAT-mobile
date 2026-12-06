@@ -85,8 +85,7 @@ class _LoginFormState extends State<LoginForm> {
             hint: 'rina@email.com',
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
-            validator: (value) =>
-                (value == null || value.trim().isEmpty)
+            validator: (value) => (value == null || value.trim().isEmpty)
                 ? 'Email is required'
                 : null,
           ),
@@ -99,8 +98,7 @@ class _LoginFormState extends State<LoginForm> {
             isPassword: true,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submit(),
-            validator: (value) =>
-                (value == null || value.isEmpty)
+            validator: (value) => (value == null || value.isEmpty)
                 ? 'Password is required'
                 : null,
           ),

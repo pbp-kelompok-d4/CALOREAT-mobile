@@ -13,8 +13,9 @@ class BottomNavBar extends StatelessWidget {
   final ValueChanged<int>? onTap;
 
   const BottomNavBar({super.key, required this.currentIndex, this.onTap});
-  /// Tabs that need an account. 
-static const Set<int> _guestLockedTabs = {2};
+
+  /// Tabs that need an account.
+  static const Set<int> _guestLockedTabs = {2};
 
   void _handleTap(BuildContext context, int index) {
     if (onTap != null) {
