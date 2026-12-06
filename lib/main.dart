@@ -38,19 +38,23 @@ class MyApp extends StatelessWidget {
         title: 'CALOREAT',
         theme: ThemeData(
           scaffoldBackgroundColor: AppColors.background,
-          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
-            primary: AppColors.primary,
-            onPrimary: AppColors.textPrimary,
-            primaryContainer: AppColors.primarySoft,
-            surface: AppColors.surface,
-            onSurface: AppColors.textPrimary,
-            outline: AppColors.border,
-            error: AppColors.danger,
-          ),
+          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary)
+              .copyWith(
+                primary: AppColors.primary,
+                onPrimary: AppColors.textPrimary,
+                primaryContainer: AppColors.primarySoft,
+                surface: AppColors.surface,
+                onSurface: AppColors.textPrimary,
+                outline: AppColors.border,
+                error: AppColors.danger,
+              ),
           useMaterial3: true,
           fontFamily: GoogleFonts.outfit().fontFamily,
           textTheme: const TextTheme(
-            titleLarge: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
+            titleLarge: TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
             bodyMedium: TextStyle(color: AppColors.textPrimary),
             bodySmall: TextStyle(color: AppColors.textSecondary),
           ),

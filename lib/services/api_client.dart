@@ -148,7 +148,7 @@ class ApiClient {
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
 
-  /// Menagambil current user 
+  /// Menagambil current user
   Future<User> me({required String token}) async {
     final response = await _client
         .get(_uri('/api/v1/auth/me/'), headers: _jsonHeaders(token))
@@ -172,4 +172,3 @@ class ApiClient {
     throw ApiException(response.statusCode, response.body);
   }
 }
-
