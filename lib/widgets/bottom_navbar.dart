@@ -4,12 +4,18 @@ import 'package:caloreat_mobile/screens/home.dart';
 import 'package:caloreat_mobile/screens/portion.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
+import 'package:provider/provider.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int>? onTap;
 
   const BottomNavBar({super.key, required this.currentIndex, this.onTap});
+
+  /// Tabs that need an account.
+  static const Set<int> _guestLockedTabs = {2};
 
   void _handleTap(BuildContext context, int index) {
     if (onTap != null) {
@@ -18,6 +24,15 @@ class BottomNavBar extends StatelessWidget {
     }
 
     if (index == currentIndex) return;
+
+    final isGuest = !context.read<AuthState>().isLoggedIn;
+    if (isGuest && _guestLockedTabs.contains(index)) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const AuthPage()),
+      );
+      return;
+    }
 
     final Widget destination = switch (index) {
       0 => MyHomePage(),

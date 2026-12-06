@@ -1,9 +1,9 @@
-import 'package:caloreat_mobile/screens/home.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
+import 'package:caloreat_mobile/screens/auth.dart';
 
 class AppColors {
   static const Color background = Color(0xFFFAF9F6);
@@ -59,7 +59,7 @@ class MyApp extends StatelessWidget {
             bodySmall: TextStyle(color: AppColors.textSecondary),
           ),
         ),
-        home: const MyHomePage(),
+        home: const AuthPage(),
       ),
     );
   }
