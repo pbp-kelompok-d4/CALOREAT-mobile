@@ -3,6 +3,7 @@ import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
 
 class AppColors {
   static const Color background = Color(0xFFFAF9F6);
@@ -29,28 +30,27 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [Provider.value(value: apiClient)],
+      providers: [
+        Provider.value(value: apiClient),
+        ChangeNotifierProvider(create: (_) => AuthState(apiClient)),
+      ],
       child: MaterialApp(
         title: 'CALOREAT',
         theme: ThemeData(
           scaffoldBackgroundColor: AppColors.background,
-          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary)
-              .copyWith(
-                primary: AppColors.primary,
-                onPrimary: AppColors.textPrimary,
-                primaryContainer: AppColors.primarySoft,
-                surface: AppColors.surface,
-                onSurface: AppColors.textPrimary,
-                outline: AppColors.border,
-                error: AppColors.danger,
-              ),
+          colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary).copyWith(
+            primary: AppColors.primary,
+            onPrimary: AppColors.textPrimary,
+            primaryContainer: AppColors.primarySoft,
+            surface: AppColors.surface,
+            onSurface: AppColors.textPrimary,
+            outline: AppColors.border,
+            error: AppColors.danger,
+          ),
           useMaterial3: true,
           fontFamily: GoogleFonts.outfit().fontFamily,
           textTheme: const TextTheme(
-            titleLarge: TextStyle(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.bold,
-            ),
+            titleLarge: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold),
             bodyMedium: TextStyle(color: AppColors.textPrimary),
             bodySmall: TextStyle(color: AppColors.textSecondary),
           ),
