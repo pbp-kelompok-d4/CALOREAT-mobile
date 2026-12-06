@@ -173,7 +173,6 @@ class ApiClient {
     throw ApiException(response.statusCode, response.body);
   }
 
-
   Future<CatalogResponse> getCatalogFoods({
     String query = '',
     int page = 1,

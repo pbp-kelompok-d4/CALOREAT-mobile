@@ -135,7 +135,9 @@ class _CatalogPageState extends State<CatalogPage> {
 
   String _formatMacro(double? value) {
     if (value == null) return '-';
-    return value % 1 == 0 ? '${value.toInt()}g' : '${value.toStringAsFixed(1)}g';
+    return value % 1 == 0
+        ? '${value.toInt()}g'
+        : '${value.toStringAsFixed(1)}g';
   }
 
   void _showMacroDetail(CatalogFood food) {
@@ -219,7 +221,10 @@ class _CatalogPageState extends State<CatalogPage> {
                     const SizedBox(height: 16),
                     const Text(
                       'Vitamin',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -228,7 +233,10 @@ class _CatalogPageState extends State<CatalogPage> {
                       children: food.vitamin
                           .map(
                             (v) => Chip(
-                              label: Text(v, style: const TextStyle(fontSize: 12)),
+                              label: Text(
+                                v,
+                                style: const TextStyle(fontSize: 12),
+                              ),
                               backgroundColor: AppColors.primarySoft,
                             ),
                           )
@@ -239,7 +247,10 @@ class _CatalogPageState extends State<CatalogPage> {
                     const SizedBox(height: 16),
                     const Text(
                       'Mineral',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Wrap(
@@ -248,7 +259,10 @@ class _CatalogPageState extends State<CatalogPage> {
                       children: food.mineral
                           .map(
                             (m) => Chip(
-                              label: Text(m, style: const TextStyle(fontSize: 12)),
+                              label: Text(
+                                m,
+                                style: const TextStyle(fontSize: 12),
+                              ),
                               backgroundColor: const Color(0xFFE6F0DC),
                             ),
                           )
@@ -331,7 +345,9 @@ class _CatalogPageState extends State<CatalogPage> {
                             : null,
                         filled: true,
                         fillColor: AppColors.surface,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                        ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(28),
                           borderSide: const BorderSide(
@@ -356,7 +372,9 @@ class _CatalogPageState extends State<CatalogPage> {
                         itemCount: _categoryQueries.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 8),
                         itemBuilder: (context, index) {
-                          final category = _categoryQueries.keys.elementAt(index);
+                          final category = _categoryQueries.keys.elementAt(
+                            index,
+                          );
                           final isSelected = _selectedCategory == category;
                           return ChoiceChip(
                             label: Text(category),
@@ -387,7 +405,8 @@ class _CatalogPageState extends State<CatalogPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          _selectedCategory == 'All' && _searchController.text.isEmpty
+                          _selectedCategory == 'All' &&
+                                  _searchController.text.isEmpty
                               ? 'Showing ${_foods.length} of $_totalResults foods'
                               : '${_foods.length} results for "$_activeQuery"',
                           style: const TextStyle(
@@ -438,7 +457,10 @@ class _CatalogPageState extends State<CatalogPage> {
               )
             else ...[
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -476,7 +498,9 @@ class _CatalogPageState extends State<CatalogPage> {
                                 ? const SizedBox(
                                     height: 18,
                                     width: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
                                   )
                                 : const Text(
                                     'Show more foods',
@@ -532,7 +556,9 @@ class _CatalogPageState extends State<CatalogPage> {
             Stack(
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(15),
+                  ),
                   child: Container(
                     height: 112,
                     width: double.infinity,
@@ -569,7 +595,10 @@ class _CatalogPageState extends State<CatalogPage> {
                     top: 8,
                     left: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: _nutriscoreColor(food.nutriscore),
                         borderRadius: BorderRadius.circular(8),
@@ -608,7 +637,9 @@ class _CatalogPageState extends State<CatalogPage> {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          food.kcal != null ? '${food.kcal!.toStringAsFixed(0)} kcal' : '- kcal',
+                          food.kcal != null
+                              ? '${food.kcal!.toStringAsFixed(0)} kcal'
+                              : '- kcal',
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
