@@ -1,5 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:caloreat_mobile/screens/profile.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
+import 'package:caloreat_mobile/widgets/user_avatar.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class AppBars extends StatelessWidget implements PreferredSizeWidget {
   final bool showProfileButton;
@@ -11,6 +15,8 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthState>();
+
     return AppBar(
       toolbarHeight: 80,
       title: Transform.translate(
@@ -40,18 +46,39 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
         if (showProfileButton)
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AuthPage()),
-                );
-              },
-              child: const CircleAvatar(
-                radius: 20,
-                backgroundColor: Color(0xFFEFB60A),
-                child: Icon(Icons.person, color: Color(0xFF2A2108), size: 24),
+            child: Tooltip(
+              message: auth.isLoggedIn ? 'Profile' : 'Log in',
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => auth.isLoggedIn
+                          ? const ProfilePage()
+                          : const AuthPage(),
+                    ),
+                  );
+                },
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Center(
+                    child: auth.isLoggedIn
+                        ? UserAvatar(user: auth.user)
+                        : const CircleAvatar(
+                            radius: 20,
+                            backgroundColor: Color(0xFFEFB60A),
+                            child: Icon(
+                              Icons.person,
+                              color: Color(0xFF2A2108),
+                              size: 24,
+                            ),
+                          ),
+                  ),
+                ),
               ),
             ),
           ),
