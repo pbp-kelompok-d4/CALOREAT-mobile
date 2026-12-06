@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/models/portion_guide.dart';
 import 'package:caloreat_mobile/models/review.dart';
+import 'package:caloreat_mobile/models/user.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
 class ApiException implements Exception {
@@ -131,10 +132,37 @@ class ApiClient {
     return Review.fromJson(decoded);
   }
 
+  /// Membuat akun baru
+  Future<Map<String, dynamic>> register(Map<String, dynamic> data) async {
+    final response = await _client
+        .post(
+          _uri('/api/v1/auth/register/'),
+          headers: const {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json; charset=UTF-8',
+          },
+          body: jsonEncode(data),
+        )
+        .timeout(_requestTimeout);
+    _ensureSuccess(response);
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  /// Menagambil current user 
+  Future<User> me({required String token}) async {
+    final response = await _client
+        .get(_uri('/api/v1/auth/me/'), headers: _jsonHeaders(token))
+        .timeout(_requestTimeout);
+    _ensureSuccess(response);
+    return User.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+  }
+
+  /// meng-invalidates token saat logout
   Future<void> logout({required String token}) async {
-    // TODO: Send HTTP POST to /api/v1/auth/logout/ with Authorization: 'Token $token'
-    // and call _ensureSuccess(response).
-    throw UnimplementedError();
+    final response = await _client
+        .post(_uri('/api/v1/auth/logout/'), headers: _jsonHeaders(token))
+        .timeout(_requestTimeout);
+    _ensureSuccess(response);
   }
 
   void _ensureSuccess(http.Response response) {
@@ -144,3 +172,4 @@ class ApiClient {
     throw ApiException(response.statusCode, response.body);
   }
 }
+

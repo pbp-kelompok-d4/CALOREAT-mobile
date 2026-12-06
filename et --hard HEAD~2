@@ -1,0 +1,46 @@
+[33m4bb5b12[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mauth[m[33m)[m feat(auth): add register, login, logout, and me to ApiClient
+[33mcbeee2a[m feat: add friendlyMessage extension for ApiException
+[33m3cd970f[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m Merge pull request #14 from pbp-kelompok-d4/reviews
+[33mcb78316[m fix: Fix wrong endpoint
+[33mf0476e7[m chore: format file
+[33mf5466ed[m feat: reduce offset for appbar
+[33mbcabf2c[m feat: Update color
+[33mb08f7a3[m feat: add client for authentication and review endpoints
+[33m1631d35[m Merge pull request #13 from pbp-kelompok-d4/reviews
+[33mc3962fa[m ci: generate Flutter code before building
+[33m4f915c4[m feat: add review model, API configuration, and set dependencies.
+[33md467b92[m Merge branch 'main' of https://github.com/pbp-kelompok-d4/CALOREAT-mobile
+[33mf83d09e[m Merge pull request #12 from pbp-kelompok-d4/bar
+[33m330aff9[m[33m ([m[1;31morigin/bar[m[33m)[m feat: Update gradle version
+[33mbcae061[m feat: Add basic unit test so CI/CD wont failed
+[33m82d05cd[m chore: Format the whole files
+[33m80961d8[m feat: Create CI workflow
+[33m7aee640[m chore: Update AGENT.md
+[33mca66c65[m feat: Add const to home.dart and app_bar.dart constructor
+[33m82b4af1[m Merge pull request #11 from pbp-kelompok-d4/bar
+[33mc0bec5b[m chore: Add AGENT.md
+[33ma8b8e96[m Merge pull request #10 from pbp-kelompok-d4/auth
+[33mff6c85c[m[33m ([m[1;31morigin/auth[m[33m)[m feat: Menambahkan informasi REST API portion-guidesdi README.md
+[33ma8f7c47[m Merge pull request #9 from pbp-kelompok-d4/count
+[33mbefeb4d[m[33m ([m[1;31morigin/count[m[33m)[m calorie API endpoint
+[33m2d9cb74[m Merge pull request #8 from pbp-kelompok-d4/bar
+[33mb9c95cd[m chore: Add enpoint detail for Reviews
+[33m660234d[m Merge pull request #7 from pbp-kelompok-d4/catalog
+[33m2a0c72c[m[33m ([m[1;31morigin/catalog[m[33m)[m docs: add food catalog API endpoint to README
+[33mfb5248b[m Merge pull request #6 from pbp-kelompok-d4/auth
+[33mb37807d[m feat: Menambahkan Informasi REST API auth di README.md
+[33m0598587[m Merge pull request #5 from pbp-kelompok-d4/auth
+[33m0485e51[m feat: Menambahkan Auth page serta navigasinya
+[33m2184989[m Merge pull request #4 from pbp-kelompok-d4/bar
+[33m13f74bc[m chore: Add user roles to README.md
+[33m7977bf7[m Merge pull request #3 from pbp-kelompok-d4/bar
+[33m95f9c8a[m chore: Fills README.md with members, descrioption, modules, Figma Link, and data integration flow.
+[33mfacbb00[m chore: Fills README.md with members, descrioption, modules, Figma Link, and data integration flow.
+[33m0ca9b21[m Merge pull request #2 from pbp-kelompok-d4/bar
+[33me6fa26f[m feat: Add bottom navigation bar
+[33m180c248[m feat: Create temporary page for each modules
+[33mb1fd72e[m Merge pull request #1 from pbp-kelompok-d4/bar
+[33m16f9e2c[m Remove obsolete widget test
+[33m55bff26[m feat: Add image to the appbar
+[33mc8179c8[m feat: Add global theme and font family. Add appbar to the screen.
+[33mde4aca8[m fix dependencies issues
