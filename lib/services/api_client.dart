@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/models/portion_guide.dart';
 import 'package:caloreat_mobile/models/review.dart';
+import 'package:caloreat_mobile/models/catalog_food.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
 class ApiException implements Exception {
@@ -142,5 +143,24 @@ class ApiClient {
       return;
     }
     throw ApiException(response.statusCode, response.body);
+  }
+
+
+  Future<CatalogResponse> getCatalogFoods({
+    String query = '',
+    int page = 1,
+  }) async {
+    final params = <String, String>{'page': page.toString()};
+    if (query.trim().isNotEmpty) {
+      params['q'] = query.trim();
+    }
+    final uri = _uri('/api/v1/catalog/').replace(queryParameters: params);
+    final response = await _client
+        .get(uri, headers: const {'Accept': 'application/json'})
+        .timeout(_requestTimeout);
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return CatalogResponse.fromJson(decoded);
   }
 }
