@@ -34,6 +34,7 @@ class _CatalogPageState extends State<CatalogPage> {
   String? _errorMessage;
   final List<CatalogFood> _foods = [];
   bool _initialized = false;
+  int _requestId = 0;
 
   @override
   void didChangeDependencies() {
@@ -66,13 +67,14 @@ class _CatalogPageState extends State<CatalogPage> {
     }
 
     final targetPage = reset ? 1 : _currentPage + 1;
+    final requestId = reset ? ++_requestId : _requestId;
 
     try {
       final response = await apiClient.getCatalogFoods(
         query: _activeQuery,
         page: targetPage,
       );
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         if (reset) {
           _foods
@@ -88,7 +90,7 @@ class _CatalogPageState extends State<CatalogPage> {
         _isLoadingMore = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() {
         _errorMessage = 'Gagal memuat katalog makanan. Periksa koneksi server.';
         _isLoading = false;
@@ -404,17 +406,20 @@ class _CatalogPageState extends State<CatalogPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          _selectedCategory == 'All' &&
-                                  _searchController.text.isEmpty
-                              ? 'Showing ${_foods.length} of $_totalResults foods'
-                              : '${_foods.length} results for "$_activeQuery"',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                        Expanded(
+                          child: Text(
+                            _selectedCategory == 'All' &&
+                                    _searchController.text.isEmpty
+                                ? 'Showing ${_foods.length} of $_totalResults foods'
+                                : '${_foods.length} results for "$_activeQuery"',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         const Text(
                           'Open Food Facts',
                           style: TextStyle(
