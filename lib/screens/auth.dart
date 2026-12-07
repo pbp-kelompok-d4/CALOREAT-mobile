@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
-import 'package:caloreat_mobile/screens/home.dart';
+import 'package:caloreat_mobile/screens/home/home_guest.dart';
+import 'package:caloreat_mobile/screens/home/home_user.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_brand_header.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_hero_card.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_mode_toggle.dart';
@@ -8,20 +9,22 @@ import 'package:caloreat_mobile/widgets/auth/signup_form.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key});
+  const AuthPage({super.key, this.initialIsLogin = true});
+
+  final bool initialIsLogin;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
 }
 
 class _AuthPageState extends State<AuthPage> {
-  bool _isLogin = true;
+  late bool _isLogin = widget.initialIsLogin;
 
   /// After a successful log in / sign up: go to Home and clear the stack.
   void _enterApp() {
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const MyHomePage()),
+      MaterialPageRoute(builder: (_) => const MyHomePageUser()),
       (_) => false,
     );
   }
@@ -34,7 +37,7 @@ class _AuthPageState extends State<AuthPage> {
     }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const MyHomePage()),
+      MaterialPageRoute(builder: (_) => const MyHomePageGuest()),
     );
   }
 

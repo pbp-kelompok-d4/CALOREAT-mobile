@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({super.key});
+  const CatalogPage({super.key, this.initialQuery});
+
+  final String? initialQuery;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -35,6 +37,16 @@ class _CatalogPageState extends State<CatalogPage> {
   final List<CatalogFood> _foods = [];
   bool _initialized = false;
   int _requestId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final trimmed = widget.initialQuery?.trim() ?? '';
+    if (trimmed.isNotEmpty) {
+      _activeQuery = trimmed;
+      _searchController.text = trimmed;
+    }
+  }
 
   @override
   void didChangeDependencies() {
