@@ -6,15 +6,13 @@ import 'package:material_ui/material_ui.dart';
 class IsiPiringkuCard extends StatelessWidget {
   const IsiPiringkuCard({super.key});
 
-  static const Color _proteinColor = Color(0xFFE55B3C);
-
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFECF9F2),
+      color: AppColors.successSoft,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: Color(0xFFD8EBE0)),
+        side: const BorderSide(color: AppColors.successBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -83,21 +81,21 @@ class IsiPiringkuCard extends StatelessWidget {
                     flex: 2,
                     child: _PlateSegment(
                       barColor: AppColors.success,
-                      labelColor: Color(0xFF117A49),
+                      labelColor: AppColors.successDark,
                       label: '50% Veggies',
                     ),
                   ),
                   Expanded(
                     child: _PlateSegment(
-                      barColor: _proteinColor,
-                      labelColor: Color(0xFFB33B20),
+                      barColor: AppColors.protein,
+                      labelColor: AppColors.proteinDark,
                       label: '25% Protein',
                     ),
                   ),
                   Expanded(
                     child: _PlateSegment(
                       barColor: AppColors.primary,
-                      labelColor: Color(0xFF7A5800),
+                      labelColor: AppColors.primaryDark,
                       label: '25% Carbs',
                     ),
                   ),

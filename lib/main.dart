@@ -11,10 +11,16 @@ class AppColors {
   static const Color surfaceSubtle = Color(0xFFF3F1EC);
   static const Color primary = Color(0xFFF2B705);
   static const Color primarySoft = Color(0xFFFFF3C4);
+  static const Color primaryDark = Color(0xFF7A5800);
   static const Color textPrimary = Color(0xFF161511);
   static const Color textSecondary = Color(0xFF6B665C);
   static const Color border = Color(0xFFE6E3DA);
   static const Color success = Color(0xFF169C5E);
+  static const Color successSoft = Color(0xFFECF9F2);
+  static const Color successBorder = Color(0xFFD8EBE0);
+  static const Color successDark = Color(0xFF117A49);
+  static const Color protein = Color(0xFFE55B3C);
+  static const Color proteinDark = Color(0xFFB33B20);
   static const Color danger = Color(0xFFDC2626);
 }
 
