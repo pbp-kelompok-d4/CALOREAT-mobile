@@ -1,6 +1,7 @@
-import 'package:caloreat_mobile/config.dart';
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/review/star_rating_picker.dart';
 import 'package:caloreat_mobile/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,12 +28,10 @@ class _ReviewsFormState extends State<ReviewsForm> {
 
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) return;
-    // temporary token
-    // final token = context.read<AuthState>().token;
     final token = (widget.token != null && widget.token!.isNotEmpty)
-        ? widget.token!
-        : devToken;
-    if (token.isEmpty) {
+        ? widget.token
+        : context.read<AuthState>().token;
+    if (token == null || token.isEmpty) {
       showReviewSnackBar(
         context,
         message: 'Please log in first to submit a review.',
@@ -93,6 +92,8 @@ class _ReviewsFormState extends State<ReviewsForm> {
         appBar: AppBar(
           title: const Text('Add New Reviews'),
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(18),
@@ -111,7 +112,7 @@ class _ReviewsFormState extends State<ReviewsForm> {
                 children: [
                   Text(
                     'Share your experience',
-                    style: Theme.of(context).textTheme.bodyLarge!.copyWith(
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 30,
                     ),
@@ -121,11 +122,12 @@ class _ReviewsFormState extends State<ReviewsForm> {
                     'Tell others what you like about Caloreat or what could be better.',
                     style: Theme.of(
                       context,
-                    ).textTheme.bodyMedium!.copyWith(fontSize: 16),
+                    ).textTheme.bodyMedium?.copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 20),
                   StarRatingPicker(
                     rating: _rating,
+                    enabled: !_isSubmitting,
                     onChanged: (value) {
                       setState(() {
                         _rating = value;
@@ -134,6 +136,7 @@ class _ReviewsFormState extends State<ReviewsForm> {
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
+                    enabled: !_isSubmitting,
                     minLines: 5,
                     maxLines: null,
                     maxLength: 500,
@@ -185,12 +188,15 @@ class _ReviewsFormState extends State<ReviewsForm> {
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                             : const Text(
-                                "Submit Review",
-                                style: TextStyle(color: Colors.white),
+                                'Submit Review',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                       ),
                       const SizedBox(width: 5),
@@ -201,9 +207,9 @@ class _ReviewsFormState extends State<ReviewsForm> {
                             states,
                           ) {
                             if (states.contains(WidgetState.disabled)) {
-                              return Colors.red.withValues(alpha: 0.5);
+                              return AppColors.danger.withValues(alpha: 0.5);
                             }
-                            return Colors.red;
+                            return AppColors.danger;
                           }),
                         ),
                         onPressed: _isSubmitting

@@ -40,5 +40,21 @@ class Review {
   @JsonKey(includeToJson: false, defaultValue: false)
   final bool canDelete;
 
+  static const int maxStars = 5;
+  static const int _filledStarRune = 0x2605; // '★'
+
+  static int parseStarRating(String star) {
+    var count = 0;
+    for (final rune in star.runes) {
+      if (rune == _filledStarRune) {
+        count++;
+      }
+    }
+    return count.clamp(0, maxStars);
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  int get rating => parseStarRating(star);
+
   Map<String, dynamic> toJson() => _$ReviewToJson(this);
 }

@@ -1,6 +1,9 @@
 import 'package:caloreat_mobile/models/review.dart';
+import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews_form.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class WriteReviewBtn extends StatelessWidget {
   const WriteReviewBtn({super.key, this.onReviewCreated, this.token});
@@ -17,9 +20,23 @@ class WriteReviewBtn extends StatelessWidget {
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
       onPressed: () async {
+        final effectiveToken = (token != null && token!.isNotEmpty)
+            ? token
+            : context.read<AuthState>().token;
+
+        if (effectiveToken == null || effectiveToken.isEmpty) {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AuthPage()),
+          );
+          return;
+        }
+
         final created = await Navigator.push<Review>(
           context,
-          MaterialPageRoute(builder: (context) => ReviewsForm(token: token)),
+          MaterialPageRoute(
+            builder: (context) => ReviewsForm(token: effectiveToken),
+          ),
         );
         if (created != null) {
           onReviewCreated?.call();

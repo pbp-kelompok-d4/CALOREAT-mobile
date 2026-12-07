@@ -105,11 +105,17 @@ class ApiClient {
   }
 
   // Review model
-  Future<List<Review>> getReviews() async {
-    final response = await _client.get(
-      _uri('/api/v1/reviews/'),
-      headers: const {'Accept': 'application/json'},
-    );
+  Future<List<Review>> getReviews({String? token}) async {
+    final response = await _client
+        .get(
+          _uri('/api/v1/reviews/'),
+          headers: {
+            'Accept': 'application/json',
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Token $token',
+          },
+        )
+        .timeout(_requestTimeout);
     _ensureSuccess(response);
 
     final decoded = jsonDecode(response.body) as List<dynamic>;
@@ -131,6 +137,19 @@ class ApiClient {
     _ensureSuccess(response);
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
     return Review.fromJson(decoded);
+  }
+
+  Future<void> deleteReview(String reviewId, {required String token}) async {
+    final response = await _client
+        .delete(
+          _uri('/api/v1/reviews/$reviewId/'),
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Token $token',
+          },
+        )
+        .timeout(_requestTimeout);
+    _ensureSuccess(response);
   }
 
   /// Membuat akun baru
