@@ -20,6 +20,7 @@ class ReviewStarFilter extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
           for (final star in _options)

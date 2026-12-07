@@ -1,3 +1,4 @@
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
@@ -63,23 +64,28 @@ class _ReviewsPageState extends State<ReviewsPage> {
                       )
                       .toList();
 
+            final filterBarHeight =
+                MediaQuery.textScalerOf(context).scale(14) + 46;
+
             return RefreshIndicator(
               displacement: 56,
               onRefresh: _reload,
-              child: ListView.builder(
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
-                ),
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-                itemCount: filteredReviews.isEmpty
-                    ? 3
-                    : filteredReviews.length + 2,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return ReviewSummaryDashboard(reviews: reviews);
-                  }
-                  if (index == 1) {
-                    return ReviewStarFilter(
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: ReviewSummaryDashboard(reviews: reviews),
+                    ),
+                  ),
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: _ReviewFilterHeaderDelegate(
+                      height: filterBarHeight,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).scaffoldBackgroundColor,
                       selectedStar: _selectedStar,
                       onSelected: (star) {
                         if (_selectedStar == star) return;
@@ -87,42 +93,50 @@ class _ReviewsPageState extends State<ReviewsPage> {
                           _selectedStar = star;
                         });
                       },
-                    );
-                  }
-                  if (filteredReviews.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 32,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _selectedStar == null
-                                ? 'No reviews yet.'
-                                : 'No $_selectedStar-star reviews yet.',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                  if (filteredReviews.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 32, 24, 88),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _selectedStar == null
+                                    ? 'No reviews yet.'
+                                    : 'No $_selectedStar-star reviews yet.',
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
+                              if (_selectedStar != null) ...[
+                                const SizedBox(height: 12),
+                                OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _selectedStar = null;
+                                    });
+                                  },
+                                  child: const Text('Show all reviews'),
+                                ),
+                              ],
+                            ],
                           ),
-                          if (_selectedStar != null) ...[
-                            const SizedBox(height: 12),
-                            OutlinedButton(
-                              onPressed: () {
-                                setState(() {
-                                  _selectedStar = null;
-                                });
-                              },
-                              child: const Text('Show all reviews'),
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
-                    );
-                  }
-                  final review = filteredReviews[index - 2];
-                  return ReviewCard(review: review);
-                },
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
+                      sliver: SliverList.builder(
+                        itemCount: filteredReviews.length,
+                        itemBuilder: (context, index) =>
+                            ReviewCard(review: filteredReviews[index]),
+                      ),
+                    ),
+                ],
               ),
             );
           }
@@ -132,9 +146,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
               onRefresh: _reload,
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight,
@@ -168,5 +180,58 @@ class _ReviewsPageState extends State<ReviewsPage> {
         },
       ),
     );
+  }
+}
+
+class _ReviewFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _ReviewFilterHeaderDelegate({
+    required this.height,
+    required this.backgroundColor,
+    required this.selectedStar,
+    required this.onSelected,
+  });
+
+  final double height;
+  final Color backgroundColor;
+  final int? selectedStar;
+  final ValueChanged<int?> onSelected;
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        border: overlapsContent
+            ? const Border(bottom: BorderSide(color: AppColors.border))
+            : null,
+      ),
+      child: Align(
+        alignment: Alignment.center,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: ReviewStarFilter(
+            selectedStar: selectedStar,
+            onSelected: onSelected,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _ReviewFilterHeaderDelegate oldDelegate) {
+    return oldDelegate.height != height ||
+        oldDelegate.backgroundColor != backgroundColor ||
+        oldDelegate.selectedStar != selectedStar;
   }
 }

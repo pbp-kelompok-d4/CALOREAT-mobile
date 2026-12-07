@@ -206,19 +206,6 @@ class _RatingBreakdownRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 36),
-            child: Text(
-              '$percent%',
-              textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
         ],
       ),
     );
