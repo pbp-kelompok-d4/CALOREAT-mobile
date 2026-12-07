@@ -66,7 +66,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
           }
           if (snapshot.hasData) {
             final reviews = snapshot.data ?? const <Review>[];
-            final filteredReviews = _selectedStar == null
+            final matchingReviews = _selectedStar == null
                 ? reviews
                 : reviews
                       .where(
@@ -75,6 +75,10 @@ class _ReviewsPageState extends State<ReviewsPage> {
                             _selectedStar,
                       )
                       .toList();
+            final filteredReviews = <Review>[
+              ...matchingReviews.where((review) => review.canEdit),
+              ...matchingReviews.where((review) => !review.canEdit),
+            ];
 
             final filterBarHeight =
                 MediaQuery.textScalerOf(context).scale(14) + 46;
