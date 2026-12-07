@@ -34,7 +34,7 @@ Mengusung prinsip Sustainable Living, CALOREAT Mobile tidak hanya berfokus pada 
 | No | Endpoint | Method | Fungsi |
 |----|----------|--------|--------|
 | 1 | `/api/v1/auth/register/` | `POST` | Membuat akun baru |
-| 2 | `/api/v1/auth/token/` | `POST` | Memverifikasi username dan password, lalu mengembalikan token |
+| 2 | `/api/v1/auth/login/` | `POST` | Memverifikasi email dan password, lalu mengembalikan token |
 | 3 | `/api/v1/auth/logout/` | `POST` | Menghapus token di server (mengakhiri sesi) |
 | 4 | `/api/v1/auth/me/` | `GET` | Mengambil data akun yang sedang login |
 | 5 | `/api/v1/catalog/` | `GET` | Mengambil daftar katalog makanan, pencarian (`?q=`), pagination (`?page=`), serta detail makro dan mikronutrisi |
@@ -69,17 +69,17 @@ Bertanggung jawab atas pengelolaan konten dan moderasi data pada ekosistem CALOR
 
 ## Calorie Count API
 
-Base path: `/api/v1/` on the CALOREAT Django website. Authenticate using `POST /api/v1/auth/token/`, then send `Authorization: Token <token>` on the endpoints below. Requests and responses use JSON.
+Base path: `/api/v1/` on the CALOREAT Django website. Authenticate using `POST /api/v1/auth/login/`, then send `Authorization: Token <token>` on the endpoints below. Requests and responses use JSON.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | `/api/v1/calorie/foods/search/?q=<query>&page=1` | Search Open Food Facts products |
-| GET | `/api/v1/calorie/foods/barcode/<code>/` | Look up a product by barcode |
-| GET, POST | `/api/v1/calorie/entries/` | List entries for `?date=YYYY-MM-DD`, or add an entry |
-| PATCH, DELETE | `/api/v1/calorie/entries/<id>/` | Edit or remove an entry owned by the authenticated user |
-| GET | `/api/v1/calorie/summary/?date=YYYY-MM-DD` | Get daily calories and macronutrients |
-| GET | `/api/v1/calorie/summary/week/?end=YYYY-MM-DD` | Get a seven-day summary |
-| GET, PUT, PATCH | `/api/v1/calorie/profile/` | Read or update calorie profile and calculated targets |
+| GET | `/api/v1/calories/foods/search/?q=<query>&page=1` | Search Open Food Facts products |
+| GET | `/api/v1/calories/foods/barcode/<code>/` | Look up a product by barcode |
+| GET, POST | `/api/v1/calories/entries/` | List entries for `?date=YYYY-MM-DD`, or add an entry |
+| PATCH, DELETE | `/api/v1/calories/entries/<id>/` | Edit or remove an entry owned by the authenticated user |
+| GET | `/api/v1/calories/summary/?date=YYYY-MM-DD` | Get daily calories and macronutrients |
+| GET | `/api/v1/calories/summary/week/?end=YYYY-MM-DD` | Get a seven-day summary |
+| GET, PATCH | `/api/v1/calories/profile/` | Read or update calorie profile and calculated targets |
 
 To add an entry, send `meal`, `name`, `grams`, and `kcal_100g`; `date`, `brand`, `off_code`, `protein_100g`, `carbs_100g`, `fat_100g`, and `nutriscore` are optional. Profile fields: `sex`, `birth_date`, `height_cm`, `weight_kg`, `activity_level`, and `goal`. Entries and profile data are scoped to the authenticated account. Food search and barcode lookup use Open Food Facts and can be throttled.
 
