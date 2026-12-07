@@ -10,7 +10,7 @@ class ReviewSummaryDashboard extends StatelessWidget {
   static const int _filledStarRune = 0x2605; // '★'
   static const int _maxStars = 5;
 
-  static int _parseRating(String star) {
+  static int parseRating(String star) {
     var count = 0;
     for (final rune in star.runes) {
       if (rune == _filledStarRune) {
@@ -51,7 +51,7 @@ class ReviewSummaryDashboard extends StatelessWidget {
     var ratingSum = 0;
 
     for (final review in reviews) {
-      final rating = _parseRating(review.star);
+      final rating = parseRating(review.star);
       if (rating >= 1 && rating <= _maxStars) {
         counts[rating] = (counts[rating] ?? 0) + 1;
         ratingSum += rating;

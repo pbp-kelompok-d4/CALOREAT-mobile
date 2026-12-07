@@ -3,6 +3,7 @@ import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:caloreat_mobile/widgets/review/review_card.dart';
+import 'package:caloreat_mobile/widgets/review/review_star_filter.dart';
 import 'package:caloreat_mobile/widgets/review/review_summary_dashboard.dart';
 import 'package:caloreat_mobile/widgets/review/write_review_btn.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ class ReviewsPage extends StatefulWidget {
 
 class _ReviewsPageState extends State<ReviewsPage> {
   late Future<List<Review>> _reviewFuture;
+  int? _selectedStar;
 
   @override
   void initState() {
@@ -51,6 +53,16 @@ class _ReviewsPageState extends State<ReviewsPage> {
           }
           if (snapshot.hasData) {
             final reviews = snapshot.data ?? const <Review>[];
+            final filteredReviews = _selectedStar == null
+                ? reviews
+                : reviews
+                      .where(
+                        (review) =>
+                            ReviewSummaryDashboard.parseRating(review.star) ==
+                            _selectedStar,
+                      )
+                      .toList();
+
             return RefreshIndicator(
               displacement: 56,
               onRefresh: _reload,
@@ -59,12 +71,56 @@ class _ReviewsPageState extends State<ReviewsPage> {
                   parent: AlwaysScrollableScrollPhysics(),
                 ),
                 padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
-                itemCount: reviews.length + 1,
+                itemCount: filteredReviews.isEmpty
+                    ? 3
+                    : filteredReviews.length + 2,
                 itemBuilder: (context, index) {
                   if (index == 0) {
                     return ReviewSummaryDashboard(reviews: reviews);
                   }
-                  final review = reviews[index - 1];
+                  if (index == 1) {
+                    return ReviewStarFilter(
+                      selectedStar: _selectedStar,
+                      onSelected: (star) {
+                        if (_selectedStar == star) return;
+                        setState(() {
+                          _selectedStar = star;
+                        });
+                      },
+                    );
+                  }
+                  if (filteredReviews.isEmpty) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 32,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _selectedStar == null
+                                ? 'No reviews yet.'
+                                : 'No $_selectedStar-star reviews yet.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          if (_selectedStar != null) ...[
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: () {
+                                setState(() {
+                                  _selectedStar = null;
+                                });
+                              },
+                              child: const Text('Show all reviews'),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  }
+                  final review = filteredReviews[index - 2];
                   return ReviewCard(review: review);
                 },
               ),
