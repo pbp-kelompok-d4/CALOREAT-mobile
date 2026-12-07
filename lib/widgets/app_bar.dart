@@ -32,7 +32,7 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'caloreats',
+              'caloreat',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontSize: 30,
                 fontWeight: FontWeight.w900,

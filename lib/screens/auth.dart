@@ -9,14 +9,16 @@ import 'package:caloreat_mobile/widgets/auth/signup_form.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key});
+  const AuthPage({super.key, this.initialIsLogin = true});
+
+  final bool initialIsLogin;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
 }
 
 class _AuthPageState extends State<AuthPage> {
-  bool _isLogin = true;
+  late bool _isLogin = widget.initialIsLogin;
 
   /// After a successful log in / sign up: go to Home and clear the stack.
   void _enterApp() {
