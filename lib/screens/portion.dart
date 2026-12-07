@@ -1,9 +1,11 @@
 import 'package:caloreat_mobile/models/portion_guide.dart';
 import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class PortionPage extends StatefulWidget {
   const PortionPage({super.key, this.authToken, this.canManageGuides = false});
@@ -28,10 +30,12 @@ class _PortionPageState extends State<PortionPage> {
   String? _selectedMeal;
   late Future<PortionGuideResponse> _guidesFuture;
 
+  String? get _authToken => widget.authToken ?? context.read<AuthState>().token;
+
   @override
   void initState() {
     super.initState();
-    _guidesFuture = _apiClient.getPortionGuides(token: widget.authToken);
+    _guidesFuture = _apiClient.getPortionGuides(token: _authToken);
   }
 
   void _selectMeal(String? mealType) {
@@ -40,7 +44,7 @@ class _PortionPageState extends State<PortionPage> {
       _selectedMeal = mealType;
       _guidesFuture = _apiClient.getPortionGuides(
         mealType: mealType,
-        token: widget.authToken,
+        token: _authToken,
       );
     });
   }
@@ -49,7 +53,7 @@ class _PortionPageState extends State<PortionPage> {
     setState(() {
       _guidesFuture = _apiClient.getPortionGuides(
         mealType: _selectedMeal,
-        token: widget.authToken,
+        token: _authToken,
       );
     });
   }
@@ -62,7 +66,7 @@ class _PortionPageState extends State<PortionPage> {
     if (guideData == null || !mounted) return;
 
     try {
-      await _apiClient.createPortionGuide(guideData, token: widget.authToken!);
+      await _apiClient.createPortionGuide(guideData, token: _authToken!);
       if (!mounted) return;
       _refreshGuides();
       _showMessage('Portion guide created.');
@@ -89,7 +93,7 @@ class _PortionPageState extends State<PortionPage> {
       await _apiClient.updatePortionGuide(
         guide.id,
         guideData,
-        token: widget.authToken!,
+        token: _authToken!,
       );
       if (!mounted) return;
       _refreshGuides();
@@ -131,7 +135,7 @@ class _PortionPageState extends State<PortionPage> {
     if (confirmed != true || !mounted) return;
 
     try {
-      await _apiClient.deletePortionGuide(guide.id, token: widget.authToken!);
+      await _apiClient.deletePortionGuide(guide.id, token: _authToken!);
       if (!mounted) return;
       _refreshGuides();
       _showMessage('Portion guide deleted.');
@@ -151,7 +155,7 @@ class _PortionPageState extends State<PortionPage> {
     setState(() {
       _guidesFuture = _apiClient.getPortionGuides(
         mealType: _selectedMeal,
-        token: widget.authToken,
+        token: _authToken,
       );
     });
   }
@@ -159,7 +163,7 @@ class _PortionPageState extends State<PortionPage> {
   Future<bool> _refreshGuidesAndWait() async {
     final future = _apiClient.getPortionGuides(
       mealType: _selectedMeal,
-      token: widget.authToken,
+      token: _authToken,
     );
     setState(() => _guidesFuture = future);
     try {
@@ -178,6 +182,12 @@ class _PortionPageState extends State<PortionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthState>();
+    final authToken = widget.authToken ?? auth.token;
+    final canManageGuides =
+        (widget.canManageGuides || auth.user?.isAdmin == true) &&
+        authToken != null;
+
     return Scaffold(
       appBar: const AppBars(),
       body: FutureBuilder<PortionGuideResponse>(
@@ -216,8 +226,7 @@ class _PortionPageState extends State<PortionPage> {
                     itemCount: response.guides.length,
                     itemBuilder: (context, index) => _GuideCard(
                       guide: response.guides[index],
-                      canManage:
-                          widget.canManageGuides && widget.authToken != null,
+                      canManage: canManageGuides,
                       onEdit: () => _editGuide(response.guides[index]),
                       onDelete: () => _deleteGuide(response.guides[index]),
                     ),
@@ -229,7 +238,7 @@ class _PortionPageState extends State<PortionPage> {
         },
       ),
       bottomNavigationBar: const BottomNavBar(currentIndex: 3),
-      floatingActionButton: widget.canManageGuides && widget.authToken != null
+      floatingActionButton: canManageGuides
           ? FloatingActionButton.extended(
               onPressed: _createGuide,
               backgroundColor: const Color(0xFFEFB60A),
