@@ -105,11 +105,17 @@ class ApiClient {
   }
 
   // Review model
-  Future<List<Review>> getReviews() async {
-    final response = await _client.get(
-      _uri('/api/v1/reviews/'),
-      headers: const {'Accept': 'application/json'},
-    );
+  Future<List<Review>> getReviews({String? token}) async {
+    final response = await _client
+        .get(
+          _uri('/api/v1/reviews/'),
+          headers: {
+            'Accept': 'application/json',
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Token $token',
+          },
+        )
+        .timeout(_requestTimeout);
     _ensureSuccess(response);
 
     final decoded = jsonDecode(response.body) as List<dynamic>;

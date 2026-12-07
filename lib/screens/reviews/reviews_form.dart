@@ -1,6 +1,8 @@
 import 'package:caloreat_mobile/config.dart';
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/review/star_rating_picker.dart';
 import 'package:caloreat_mobile/widgets/snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,10 +29,11 @@ class _ReviewsFormState extends State<ReviewsForm> {
 
   Future<void> _submit() async {
     if (_formKey.currentState?.validate() != true) return;
-    // temporary token
-    // final token = context.read<AuthState>().token;
+    final authToken = context.read<AuthState>().token;
     final token = (widget.token != null && widget.token!.isNotEmpty)
         ? widget.token!
+        : (authToken != null && authToken.isNotEmpty)
+        ? authToken
         : devToken;
     if (token.isEmpty) {
       showReviewSnackBar(
@@ -185,12 +188,15 @@ class _ReviewsFormState extends State<ReviewsForm> {
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                 ),
                               )
                             : const Text(
-                                "Submit Review",
-                                style: TextStyle(color: Colors.white),
+                                'Submit Review',
+                                style: TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                       ),
                       const SizedBox(width: 5),

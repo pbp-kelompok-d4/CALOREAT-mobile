@@ -1,6 +1,8 @@
+import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:caloreat_mobile/widgets/review/review_card.dart';
@@ -21,14 +23,24 @@ class _ReviewsPageState extends State<ReviewsPage> {
   late Future<List<Review>> _reviewFuture;
   int? _selectedStar;
 
+  String? _currentToken() {
+    final authToken = context.read<AuthState>().token;
+    if (authToken != null && authToken.isNotEmpty) {
+      return authToken;
+    }
+    return devToken.isNotEmpty ? devToken : null;
+  }
+
   @override
   void initState() {
     super.initState();
-    _reviewFuture = context.read<ApiClient>().getReviews();
+    _reviewFuture = context.read<ApiClient>().getReviews(
+      token: _currentToken(),
+    );
   }
 
   Future<void> _reload() async {
-    final future = context.read<ApiClient>().getReviews();
+    final future = context.read<ApiClient>().getReviews(token: _currentToken());
     setState(() {
       _reviewFuture = future;
     });
@@ -157,11 +169,25 @@ class _ReviewsPageState extends State<ReviewsPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              '${snapshot.error}',
-                              textAlign: TextAlign.center,
+                            const Icon(
+                              Icons.cloud_off_outlined,
+                              size: 40,
+                              color: AppColors.textSecondary,
                             ),
                             const SizedBox(height: 12),
+                            Text(
+                              'Could not load reviews',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Check your connection and try again.',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 16),
                             ElevatedButton.icon(
                               onPressed: _reload,
                               icon: const Icon(Icons.refresh),

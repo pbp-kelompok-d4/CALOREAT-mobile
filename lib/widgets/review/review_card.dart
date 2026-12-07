@@ -1,3 +1,4 @@
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/widgets/review/review_star.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,9 +36,9 @@ class ReviewCard extends StatelessWidget {
                       ),
                       Text(
                         review.date,
-                        style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          fontWeight: FontWeight.w100,
-                          color: Colors.grey,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
