@@ -1,6 +1,7 @@
 import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/screens/catalog.dart';
-import 'package:caloreat_mobile/screens/home.dart';
+import 'package:caloreat_mobile/screens/home/home_guest.dart';
+import 'package:caloreat_mobile/screens/home/home_user.dart';
 import 'package:caloreat_mobile/screens/portion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
@@ -33,12 +34,16 @@ class BottomNavBar extends StatelessWidget {
       return;
     }
 
+    final Widget homePage = isGuest
+        ? const MyHomePageGuest()
+        : const MyHomePageUser();
+
     final Widget destination = switch (index) {
-      0 => MyHomePage(),
+      0 => homePage,
       1 => const CatalogPage(),
       2 => const CaloriePage(),
       3 => const PortionPage(),
-      _ => MyHomePage(),
+      _ => homePage,
     };
 
     Navigator.pushReplacement(

@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
-import 'package:caloreat_mobile/screens/home.dart';
+import 'package:caloreat_mobile/screens/home/home_guest.dart';
+import 'package:caloreat_mobile/screens/home/home_user.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_brand_header.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_hero_card.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_mode_toggle.dart';
@@ -21,7 +22,7 @@ class _AuthPageState extends State<AuthPage> {
   void _enterApp() {
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const MyHomePage()),
+      MaterialPageRoute(builder: (_) => const MyHomePageUser()),
       (_) => false,
     );
   }
@@ -34,7 +35,7 @@ class _AuthPageState extends State<AuthPage> {
     }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const MyHomePage()),
+      MaterialPageRoute(builder: (_) => const MyHomePageGuest()),
     );
   }
 
