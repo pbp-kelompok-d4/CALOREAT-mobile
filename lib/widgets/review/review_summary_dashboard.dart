@@ -7,19 +7,6 @@ class ReviewSummaryDashboard extends StatelessWidget {
 
   final List<Review> reviews;
 
-  static const int _filledStarRune = 0x2605; // '★'
-  static const int _maxStars = 5;
-
-  static int parseRating(String star) {
-    var count = 0;
-    for (final rune in star.runes) {
-      if (rune == _filledStarRune) {
-        count++;
-      }
-    }
-    return count.clamp(0, _maxStars);
-  }
-
   static String _formatCount(int count) {
     final digits = count.toString();
     final buffer = StringBuffer();
@@ -44,6 +31,14 @@ class ReviewSummaryDashboard extends StatelessWidget {
     return Icons.star_outline_rounded;
   }
 
+  Widget _buildStarIcon(int position, double average) {
+    return Icon(
+      _starIconFor(position, average),
+      size: 18,
+      color: AppColors.primary,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final counts = <int, int>{5: 0, 4: 0, 3: 0, 2: 0, 1: 0};
@@ -51,8 +46,8 @@ class ReviewSummaryDashboard extends StatelessWidget {
     var ratingSum = 0;
 
     for (final review in reviews) {
-      final rating = parseRating(review.star);
-      if (rating >= 1 && rating <= _maxStars) {
+      final rating = review.rating;
+      if (rating >= 1 && rating <= Review.maxStars) {
         counts[rating] = (counts[rating] ?? 0) + 1;
         ratingSum += rating;
         ratedCount++;
@@ -86,7 +81,7 @@ class ReviewSummaryDashboard extends StatelessWidget {
           children: [
             Semantics(
               label:
-                  'Average rating $formattedAverage out of $_maxStars stars, $reviewLabel',
+                  'Average rating $formattedAverage out of ${Review.maxStars} stars, $reviewLabel',
               excludeSemantics: true,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -107,16 +102,8 @@ class ReviewSummaryDashboard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 2,
                     children: [
-                      for (var i = 1; i <= _maxStars; i++)
-                        Icon(
-                          _starIconFor(i, average),
-                          size: 18,
-                          color:
-                              _starIconFor(i, average) ==
-                                  Icons.star_outline_rounded
-                              ? AppColors.border
-                              : AppColors.primary,
-                        ),
+                      for (var i = 1; i <= Review.maxStars; i++)
+                        _buildStarIcon(i, average),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -141,7 +128,7 @@ class ReviewSummaryDashboard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 8,
                 children: [
-                  for (var star = _maxStars; star >= 1; star--)
+                  for (var star = Review.maxStars; star >= 1; star--)
                     _RatingBreakdownRow(
                       star: star,
                       ratio: ratedCount == 0

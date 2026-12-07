@@ -51,7 +51,11 @@ class ReviewStarFilter extends StatelessWidget {
                 spacing: 3,
                 children: [
                   Text('$star'),
-                  Icon(Icons.star_rounded, size: 15, color: foregroundColor),
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 15,
+                    color: AppColors.primary,
+                  ),
                 ],
               ),
       ),

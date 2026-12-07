@@ -1,4 +1,3 @@
-import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
@@ -21,24 +20,18 @@ class _ReviewsPageState extends State<ReviewsPage> {
   late Future<List<Review>> _reviewFuture;
   int? _selectedStar;
 
-  String? _currentToken() {
-    final authToken = context.read<AuthState>().token;
-    if (authToken != null && authToken.isNotEmpty) {
-      return authToken;
-    }
-    return devToken.isNotEmpty ? devToken : null;
-  }
-
   @override
   void initState() {
     super.initState();
     _reviewFuture = context.read<ApiClient>().getReviews(
-      token: _currentToken(),
+      token: context.read<AuthState>().token,
     );
   }
 
   Future<void> _reload() async {
-    final future = context.read<ApiClient>().getReviews(token: _currentToken());
+    final future = context.read<ApiClient>().getReviews(
+      token: context.read<AuthState>().token,
+    );
     setState(() {
       _reviewFuture = future;
     });
@@ -71,11 +64,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
             final matchingReviews = _selectedStar == null
                 ? reviews
                 : reviews
-                      .where(
-                        (review) =>
-                            ReviewSummaryDashboard.parseRating(review.star) ==
-                            _selectedStar,
-                      )
+                      .where((review) => review.rating == _selectedStar)
                       .toList();
             final filteredReviews = <Review>[
               ...matchingReviews.where((review) => review.canEdit),

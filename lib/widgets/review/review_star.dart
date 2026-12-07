@@ -1,4 +1,5 @@
 import 'package:caloreat_mobile/main.dart';
+import 'package:caloreat_mobile/models/review.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReviewStar extends StatelessWidget {
@@ -7,7 +8,7 @@ class ReviewStar extends StatelessWidget {
     required this.starAmount,
     this.size = 18,
     this.filledColor = AppColors.primary,
-    this.outlinedColor = AppColors.textSecondary,
+    this.outlinedColor = AppColors.primary,
   });
 
   final String starAmount;
@@ -15,33 +16,24 @@ class ReviewStar extends StatelessWidget {
   final Color filledColor;
   final Color outlinedColor;
 
-  static const int _maxStars = 5;
-  static const int _filledStarRune = 0x2605; // '★'
-
   @override
   Widget build(BuildContext context) {
-    final starStates = <bool>[
-      for (final rune in starAmount.runes.take(_maxStars))
-        rune == _filledStarRune,
-    ];
-    while (starStates.length < _maxStars) {
-      starStates.add(false);
-    }
-
-    final filledCount = starStates.where((isFilled) => isFilled).length;
+    final filledCount = Review.parseStarRating(starAmount);
 
     return Semantics(
-      label: '$filledCount out of $_maxStars stars',
+      label: '$filledCount out of ${Review.maxStars} stars',
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 3,
         children: [
-          for (final isFilled in starStates)
+          for (var i = 1; i <= Review.maxStars; i++)
             Icon(
-              isFilled ? Icons.star : Icons.star_outline,
+              i <= filledCount
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
               size: size,
-              color: isFilled ? filledColor : outlinedColor,
+              color: i <= filledCount ? filledColor : outlinedColor,
             ),
         ],
       ),

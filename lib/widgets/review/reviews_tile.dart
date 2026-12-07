@@ -32,7 +32,7 @@ class ReviewsTile extends StatelessWidget {
                 ),
                 child: const Icon(
                   Icons.star_rounded,
-                  color: Color.fromARGB(255, 255, 212, 40),
+                  color: AppColors.primary,
                   size: 24,
                 ),
               ),

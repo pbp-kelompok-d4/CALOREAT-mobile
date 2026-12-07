@@ -1,4 +1,5 @@
 import 'package:caloreat_mobile/main.dart';
+import 'package:caloreat_mobile/models/review.dart';
 import 'package:material_ui/material_ui.dart';
 
 class StarRatingPicker extends StatelessWidget {
@@ -6,12 +7,14 @@ class StarRatingPicker extends StatelessWidget {
     super.key,
     required this.rating,
     required this.onChanged,
+    this.enabled = true,
   });
 
   final int rating;
   final ValueChanged<int> onChanged;
+  final bool enabled;
 
-  static const int maxStars = 5;
+  static const int maxStars = Review.maxStars;
 
   static String toStarString(int rating) {
     final clamped = rating.clamp(1, maxStars);
@@ -20,46 +23,35 @@ class StarRatingPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFBEA),
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (int star = 1; star <= maxStars; star++)
-                Semantics(
-                  selected: star == rating,
-                  button: true,
-                  label: '$star out of $maxStars stars',
-                  child: IconButton(
-                    onPressed: () => onChanged(star),
-                    tooltip: '$star ${star == 1 ? 'star' : 'stars'}',
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    icon: Icon(
-                      star <= rating ? Icons.star : Icons.star_outline,
-                      size: 32,
-                      color: star <= rating
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                    ),
-                  ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEA),
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (int star = 1; star <= maxStars; star++)
+            Semantics(
+              selected: star == rating,
+              child: IconButton(
+                onPressed: enabled ? () => onChanged(star) : null,
+                tooltip: '$star out of $maxStars stars',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  star <= rating
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  size: 32,
+                  color: AppColors.primary,
                 ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-      ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

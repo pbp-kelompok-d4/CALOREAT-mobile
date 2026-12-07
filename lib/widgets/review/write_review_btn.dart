@@ -1,4 +1,3 @@
-import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews_form.dart';
@@ -21,14 +20,11 @@ class WriteReviewBtn extends StatelessWidget {
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
       onPressed: () async {
-        final authToken = context.read<AuthState>().token;
         final effectiveToken = (token != null && token!.isNotEmpty)
-            ? token!
-            : (authToken != null && authToken.isNotEmpty)
-            ? authToken
-            : devToken;
+            ? token
+            : context.read<AuthState>().token;
 
-        if (effectiveToken.isEmpty) {
+        if (effectiveToken == null || effectiveToken.isEmpty) {
           await Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const AuthPage()),
