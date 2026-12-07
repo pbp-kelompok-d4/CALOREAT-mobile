@@ -20,6 +20,7 @@ class _DeleteReviewBtnState extends State<DeleteReviewBtn> {
 
   Future<void> _confirmAndDelete() async {
     if (_isDeleting) return;
+    final reviewId = widget.reviewId;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -59,20 +60,21 @@ class _DeleteReviewBtnState extends State<DeleteReviewBtn> {
     });
 
     try {
-      await context.read<ApiClient>().deleteReview(
-        widget.reviewId,
-        token: token,
-      );
+      await context.read<ApiClient>().deleteReview(reviewId, token: token);
       if (!mounted) return;
 
       showReviewSnackBar(context, message: 'Review deleted.');
       widget.onDeleted?.call();
     } on ApiException catch (e) {
       if (!mounted) return;
+      if (e.statusCode == 404) {
+        showReviewSnackBar(context, message: 'Review was already deleted.');
+        widget.onDeleted?.call();
+        return;
+      }
       final message = switch (e.statusCode) {
         401 => 'Session expired. Please log in again.',
         403 => 'You do not have permission to delete this review.',
-        404 => 'Review not found.',
         _ => 'Failed to delete review (${e.statusCode}).',
       };
       showReviewSnackBar(context, message: message);

@@ -150,6 +150,7 @@ class ReviewCard extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               child: DeleteReviewBtn(
+                key: ValueKey(review.id),
                 reviewId: review.id!,
                 onDeleted: onDeleted,
               ),

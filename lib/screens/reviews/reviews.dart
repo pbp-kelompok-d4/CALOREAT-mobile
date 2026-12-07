@@ -139,10 +139,14 @@ class _ReviewsPageState extends State<ReviewsPage> {
                       padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
                       sliver: SliverList.builder(
                         itemCount: filteredReviews.length,
-                        itemBuilder: (context, index) => ReviewCard(
-                          review: filteredReviews[index],
-                          onDeleted: _reload,
-                        ),
+                        itemBuilder: (context, index) {
+                          final review = filteredReviews[index];
+                          return ReviewCard(
+                            key: review.id != null ? ValueKey(review.id) : null,
+                            review: review,
+                            onDeleted: _reload,
+                          );
+                        },
                       ),
                     ),
                 ],
