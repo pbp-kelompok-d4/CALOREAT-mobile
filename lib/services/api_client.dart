@@ -139,6 +139,19 @@ class ApiClient {
     return Review.fromJson(decoded);
   }
 
+  Future<void> deleteReview(String reviewId, {required String token}) async {
+    final response = await _client
+        .delete(
+          _uri('/api/v1/reviews/$reviewId/'),
+          headers: {
+            'Accept': 'application/json',
+            'Authorization': 'Token $token',
+          },
+        )
+        .timeout(_requestTimeout);
+    _ensureSuccess(response);
+  }
+
   /// Membuat akun baru
   Future<Map<String, dynamic>> register(Map<String, dynamic> data) async {
     final response = await _client

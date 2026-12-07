@@ -1,12 +1,14 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
+import 'package:caloreat_mobile/widgets/review/delete_review_btn.dart';
 import 'package:caloreat_mobile/widgets/review/review_star.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReviewCard extends StatelessWidget {
-  const ReviewCard({super.key, required this.review});
+  const ReviewCard({super.key, required this.review, this.onDeleted});
 
   final Review review;
+  final VoidCallback? onDeleted;
 
   static const List<(Color background, Color foreground)> _avatarPalettes = [
     (Color(0xFFECF9F2), Color(0xFF117A49)), // Emerald
@@ -141,6 +143,18 @@ class ReviewCard extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
+          if (review.canDelete &&
+              review.id != null &&
+              review.id!.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Align(
+              alignment: Alignment.centerRight,
+              child: DeleteReviewBtn(
+                reviewId: review.id!,
+                onDeleted: onDeleted,
+              ),
+            ),
+          ],
         ],
       ),
     );
