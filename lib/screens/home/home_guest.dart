@@ -4,7 +4,7 @@ import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:caloreat_mobile/widgets/home/community_reviews_card.dart';
 import 'package:caloreat_mobile/widgets/home/guest_hero_card.dart';
 import 'package:caloreat_mobile/widgets/home/home_search_bar.dart';
-import 'package:caloreat_mobile/widgets/home/isi_piringku_card.dart';
+import 'package:caloreat_mobile/widgets/home/portion_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
