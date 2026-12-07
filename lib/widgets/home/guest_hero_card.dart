@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GuestHeroCard extends StatelessWidget {
@@ -7,8 +8,6 @@ class GuestHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -28,7 +27,7 @@ class GuestHeroCard extends StatelessWidget {
         children: [
           Text(
             'Unlock your daily calorie target',
-            style: textTheme.titleLarge?.copyWith(
+            style: GoogleFonts.outfit(
               color: Colors.white,
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -38,7 +37,7 @@ class GuestHeroCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Sign in to track daily kcal, carbs, protein & fat, log meals, and keep your streak going.',
-            style: textTheme.bodyMedium?.copyWith(
+            style: GoogleFonts.outfit(
               color: const Color(0xFF9B9589),
               fontSize: 14,
               height: 1.4,
@@ -65,7 +64,7 @@ class GuestHeroCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    textStyle: const TextStyle(
+                    textStyle: GoogleFonts.outfit(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                     ),
@@ -91,7 +90,7 @@ class GuestHeroCard extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  textStyle: const TextStyle(
+                  textStyle: GoogleFonts.outfit(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),

@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/catalog.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeSearchBar extends StatefulWidget {
@@ -51,14 +52,13 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
         textInputAction: TextInputAction.search,
         textAlignVertical: TextAlignVertical.center,
         onSubmitted: _submit,
-        style: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(color: AppColors.textPrimary),
+        style: GoogleFonts.outfit(color: AppColors.textPrimary, fontSize: 15),
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+          hintStyle: GoogleFonts.outfit(
+            color: AppColors.textSecondary,
+            fontSize: 15,
+          ),
           prefixIcon: const Padding(
             padding: EdgeInsets.only(left: 16, right: 10),
             child: Icon(

@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CommunityReviewsCard extends StatelessWidget {
@@ -7,8 +8,6 @@ class CommunityReviewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -43,7 +42,7 @@ class CommunityReviewsCard extends StatelessWidget {
                     children: [
                       Text(
                         'Community reviews',
-                        style: textTheme.bodyMedium?.copyWith(
+                        style: GoogleFonts.outfit(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
@@ -52,7 +51,7 @@ class CommunityReviewsCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         'See what others say about Caloreat or share your experience.',
-                        style: textTheme.bodySmall?.copyWith(
+                        style: GoogleFonts.outfit(
                           fontSize: 13,
                           height: 1.35,
                           color: AppColors.textSecondary,

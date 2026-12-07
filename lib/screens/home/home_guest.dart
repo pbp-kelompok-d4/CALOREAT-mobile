@@ -1,9 +1,11 @@
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:caloreat_mobile/widgets/home/community_reviews_card.dart';
 import 'package:caloreat_mobile/widgets/home/guest_hero_card.dart';
 import 'package:caloreat_mobile/widgets/home/home_search_bar.dart';
 import 'package:caloreat_mobile/widgets/home/isi_piringku_card.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MyHomePageGuest extends StatelessWidget {
@@ -24,20 +26,28 @@ class MyHomePageGuest extends StatelessWidget {
                 children: [
                   Text(
                     'Welcome to Caloreat',
-                    style: Theme.of(context).primaryTextTheme.titleLarge!
-                        .copyWith(fontWeight: FontWeight.bold, fontSize: 30),
+                    textAlign: TextAlign.left,
+                    style: GoogleFonts.outfit(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 40,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Explore healthy food & balanced portions',
-                    style: Theme.of(context).primaryTextTheme.bodyMedium,
+                    textAlign: TextAlign.left,
+                    style: GoogleFonts.outfit(
+                      color: AppColors.textSecondary,
+                      fontSize: 16,
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
             const GuestHeroCard(),
-            const SizedBox(height: 15),
+            const SizedBox(height: 40),
             const HomeSearchBar(),
             const SizedBox(height: 15),
             const IsiPiringkuCard(),
