@@ -51,7 +51,7 @@ class CalorieApiClient {
 
   Future<CalorieProfile> getProfile(String token) async {
     final response = await _send(
-      _client.get(_uri('/api/v1/calories/profile/'), headers: _headers(token)),
+      _client.get(_uri('/api/v1/calorie/profile/'), headers: _headers(token)),
     );
     return CalorieProfile.fromJson(jsonDecode(response.body));
   }
@@ -62,7 +62,7 @@ class CalorieApiClient {
   ) async {
     final response = await _send(
       _client.patch(
-        _uri('/api/v1/calories/profile/'),
+        _uri('/api/v1/calorie/profile/'),
         headers: _headers(token, json: true),
         body: jsonEncode(values),
       ),
@@ -73,7 +73,7 @@ class CalorieApiClient {
   Future<List<CalorieEntry>> getEntries(String token, String date) async {
     final response = await _send(
       _client.get(
-        _uri('/api/v1/calories/entries/', {'date': date}),
+        _uri('/api/v1/calorie/entries/', {'date': date}),
         headers: _headers(token),
       ),
     );
@@ -89,7 +89,7 @@ class CalorieApiClient {
   ) async {
     final response = await _send(
       _client.post(
-        _uri('/api/v1/calories/entries/'),
+        _uri('/api/v1/calorie/entries/'),
         headers: _headers(token, json: true),
         body: jsonEncode(values),
       ),
@@ -105,7 +105,7 @@ class CalorieApiClient {
   ) async {
     final response = await _send(
       _client.patch(
-        _uri('/api/v1/calories/entries/$id/'),
+        _uri('/api/v1/calorie/entries/$id/'),
         headers: _headers(token, json: true),
         body: jsonEncode(values),
       ),
@@ -117,7 +117,7 @@ class CalorieApiClient {
   Future<void> deleteEntry(String token, int id) async {
     await _send(
       _client.delete(
-        _uri('/api/v1/calories/entries/$id/'),
+        _uri('/api/v1/calorie/entries/$id/'),
         headers: _headers(token),
       ),
     );
@@ -126,7 +126,7 @@ class CalorieApiClient {
   Future<CalorieSummary> getSummary(String token, String date) async {
     final response = await _send(
       _client.get(
-        _uri('/api/v1/calories/summary/', {'date': date}),
+        _uri('/api/v1/calorie/summary/', {'date': date}),
         headers: _headers(token),
       ),
     );
@@ -139,7 +139,7 @@ class CalorieApiClient {
   ) async {
     final response = await _send(
       _client.get(
-        _uri('/api/v1/calories/summary/week/', {'end': endDate}),
+        _uri('/api/v1/calorie/summary/week/', {'end': endDate}),
         headers: _headers(token),
       ),
     );
@@ -152,7 +152,7 @@ class CalorieApiClient {
   Future<List<CalorieFood>> searchFoods(String token, String query) async {
     final response = await _send(
       _client.get(
-        _uri('/api/v1/calories/foods/search/', {'q': query, 'page': '1'}),
+        _uri('/api/v1/calorie/foods/search/', {'q': query, 'page': '1'}),
         headers: _headers(token),
       ),
     );
@@ -165,7 +165,7 @@ class CalorieApiClient {
   Future<CalorieFood> getFoodByBarcode(String token, String code) async {
     final response = await _send(
       _client.get(
-        _uri('/api/v1/calories/foods/barcode/$code/'),
+        _uri('/api/v1/calorie/foods/barcode/$code/'),
         headers: _headers(token),
       ),
     );
