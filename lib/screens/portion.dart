@@ -1,11 +1,31 @@
 import 'package:caloreat_mobile/models/portion_guide.dart';
 import 'package:caloreat_mobile/config.dart';
+import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+Uri? _resolveGuideImageUri(String value) {
+  final parsed = Uri.tryParse(value.trim());
+  if (parsed == null || parsed.userInfo.isNotEmpty) return null;
+
+  final baseUri = Uri.tryParse(apiBaseUrl);
+  final uri = parsed.hasScheme ? parsed : baseUri?.resolveUri(parsed);
+  if (uri == null ||
+      !uri.hasScheme ||
+      uri.host.isEmpty ||
+      (uri.scheme != 'http' && uri.scheme != 'https') ||
+      uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  return uri;
+}
 
 class PortionPage extends StatefulWidget {
   const PortionPage({super.key, this.authToken, this.canManageGuides = false});
@@ -197,10 +217,17 @@ class _PortionPageState extends State<PortionPage> {
           return CustomScrollView(
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
                 sliver: SliverToBoxAdapter(child: _buildHeader(response)),
               ),
               SliverToBoxAdapter(child: _buildMealFilters()),
+              if ((response?.guides.isNotEmpty ?? false) || canManageGuides)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildGuideSectionHeader(canManageGuides),
+                  ),
+                ),
               if (snapshot.connectionState == ConnectionState.waiting &&
                   response == null)
                 const SliverFillRemaining(
@@ -222,15 +249,72 @@ class _PortionPageState extends State<PortionPage> {
               else
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                  sliver: SliverList.separated(
-                    itemCount: response.guides.length,
-                    itemBuilder: (context, index) => _GuideCard(
-                      guide: response.guides[index],
-                      canManage: canManageGuides,
-                      onEdit: () => _editGuide(response.guides[index]),
-                      onDelete: () => _deleteGuide(response.guides[index]),
+                  sliver: SliverToBoxAdapter(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        const cardGap = 16.0;
+                        const minCardWidth = 380.0;
+                        final columns =
+                            ((constraints.maxWidth + cardGap) /
+                                    (minCardWidth + cardGap))
+                                .floor()
+                                .clamp(1, math.min(4, response.guides.length))
+                                .toInt();
+                        final cardWidth =
+                            (constraints.maxWidth - cardGap * (columns - 1)) /
+                            columns;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (
+                              var rowStart = 0;
+                              rowStart < response.guides.length;
+                              rowStart += columns
+                            ) ...[
+                              if (rowStart > 0) const SizedBox(height: 16),
+                              Builder(
+                                builder: (context) {
+                                  final rowEnd = math
+                                      .min(
+                                        rowStart + columns,
+                                        response.guides.length,
+                                      )
+                                      .toInt();
+                                  return Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      for (
+                                        var index = rowStart;
+                                        index < rowEnd;
+                                        index++
+                                      ) ...[
+                                        SizedBox(
+                                          width: cardWidth,
+                                          child: _GuideCard(
+                                            guide: response.guides[index],
+                                            canManage: canManageGuides,
+                                            onEdit: () => _editGuide(
+                                              response.guides[index],
+                                            ),
+                                            onDelete: () => _deleteGuide(
+                                              response.guides[index],
+                                            ),
+                                            onPersonalize: _openPersonalization,
+                                          ),
+                                        ),
+                                        if (index + 1 < rowEnd)
+                                          const SizedBox(width: cardGap),
+                                      ],
+                                    ],
+                                  );
+                                },
+                              ),
+                            ],
+                          ],
+                        );
+                      },
                     ),
-                    separatorBuilder: (_, _) => const SizedBox(height: 16),
                   ),
                 ),
             ],
@@ -238,111 +322,108 @@ class _PortionPageState extends State<PortionPage> {
         },
       ),
       bottomNavigationBar: const BottomNavBar(currentIndex: 3),
-      floatingActionButton: canManageGuides
-          ? FloatingActionButton.extended(
-              onPressed: _createGuide,
-              backgroundColor: const Color(0xFFEFB60A),
-              foregroundColor: const Color(0xFF2A2108),
-              icon: const Icon(Icons.add),
-              label: const Text('Add guide'),
-            )
-          : null,
     );
   }
 
   Widget _buildHeader(PortionGuideResponse? response) {
-    final dailyGoal = response?.dailyCalorieGoal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'PORTION GUIDE',
-          style: TextStyle(
-            color: Color(0xFF9A7412),
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.5,
-          ),
-        ),
-        const SizedBox(height: 6),
         Text(
-          'Build a balanced plate',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: const Color(0xFF2A2108),
+          'Portion Guide',
+          style: const TextStyle(
+            fontSize: 26,
             fontWeight: FontWeight.w800,
+            color: Color(0xFF211F1A),
           ),
         ),
-        const SizedBox(height: 6),
         const Text(
-          'Simple portion ideas for meals throughout your day.',
+          'Balanced Indonesian meals with Isi Piringku.',
           style: TextStyle(color: Color(0xFF756B54), height: 1.4),
         ),
-        if (response?.hasCompleteProfile == true && dailyGoal != null) ...[
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF1C2),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.local_fire_department,
-                  color: Color(0xFF9A7412),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Your daily target is $dailyGoal kcal. Portions below are adjusted to your profile.',
-                    style: const TextStyle(
-                      color: Color(0xFF54420E),
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        const SizedBox(height: 14),
+        _DailyTargetCard(response: response),
       ],
     );
+  }
+
+  Widget _buildGuideSectionHeader(bool canManageGuides) {
+    return Row(
+      children: [
+        const Expanded(
+          child: Text(
+            'Featured guide',
+            style: TextStyle(
+              color: Color(0xFF211F1A),
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        if (canManageGuides)
+          OutlinedButton.icon(
+            onPressed: _createGuide,
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Add guide'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF2A2108),
+              side: const BorderSide(color: Color(0xFFD8CFBE)),
+              shape: const StadiumBorder(),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _openPersonalization() {
+    final page = _authToken == null ? const AuthPage() : const CaloriePage();
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   Widget _buildMealFilters() {
     return SizedBox(
       height: 58,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        scrollDirection: Axis.horizontal,
-        itemCount: _mealFilters.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final (label, mealType) = _mealFilters[index];
-          final selected = _selectedMeal == mealType;
-          return ChoiceChip(
-            label: Text(label),
-            selected: selected,
-            onSelected: (_) => _selectMeal(mealType),
-            selectedColor: const Color(0xFFEFB60A),
-            backgroundColor: Colors.white,
-            labelStyle: TextStyle(
-              color: selected
-                  ? const Color(0xFF2A2108)
-                  : const Color(0xFF625A49),
-              fontWeight: FontWeight.w700,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var index = 0; index < _mealFilters.length; index++) ...[
+                    if (index > 0) const SizedBox(width: 8),
+                    _buildMealFilterChip(_mealFilters[index]),
+                  ],
+                ],
+              ),
             ),
-            side: BorderSide(
-              color: selected
-                  ? const Color(0xFFEFB60A)
-                  : const Color(0xFFE8E1D1),
-            ),
-            shape: const StadiumBorder(),
-          );
-        },
+          ),
+        ),
       ),
+    );
+  }
+
+  Widget _buildMealFilterChip((String, String?) filter) {
+    final (label, mealType) = filter;
+    final selected = _selectedMeal == mealType;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => _selectMeal(mealType),
+      selectedColor: const Color(0xFFEFB60A),
+      backgroundColor: Colors.white,
+      labelStyle: TextStyle(
+        color: selected ? const Color(0xFF2A2108) : const Color(0xFF625A49),
+        fontWeight: FontWeight.w700,
+      ),
+      side: BorderSide(
+        color: selected ? const Color(0xFFEFB60A) : const Color(0xFFE8E1D1),
+      ),
+      shape: const StadiumBorder(),
     );
   }
 
@@ -419,31 +500,204 @@ class _PortionPageState extends State<PortionPage> {
   }
 }
 
+class _DailyTargetCard extends StatelessWidget {
+  const _DailyTargetCard({required this.response});
+
+  final PortionGuideResponse? response;
+
+  static const _mealBreakdown = <(String, String, int, Color)>[
+    ('Breakfast', 'breakfast', 25, Color(0xFFF3B600)),
+    ('Lunch', 'lunch', 35, Color(0xFFE75A3C)),
+    ('Dinner', 'dinner', 30, Color(0xFF159B62)),
+    ('Snack', 'snack', 10, Color(0xFF4386F5)),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final hasProfile = response?.hasCompleteProfile == true;
+    final goal = response?.dailyCalorieGoal ?? 2000;
+    final targets = response?.mealTargets ?? const <String, int>{};
+    final mealValues = _mealBreakdown
+        .map((meal) {
+          final (label, key, percent, color) = meal;
+          return (
+            label,
+            percent,
+            targets[key] ?? (goal * percent / 100).round(),
+            color,
+          );
+        })
+        .toList(growable: false);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE8E1D1)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A241C0A),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Your daily target',
+                  style: TextStyle(
+                    color: Color(0xFF211F1A),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFF1C2),
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                ),
+                child: Text(
+                  hasProfile ? 'Personalised' : 'Estimated',
+                  style: const TextStyle(
+                    color: Color(0xFF8A6507),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                goal.toStringAsFixed(0),
+                style: const TextStyle(
+                  color: Color(0xFF211F1A),
+                  fontSize: 27,
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                'kcal / day',
+                style: TextStyle(color: Color(0xFF756B54), fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Row(
+              children: [
+                for (final meal in _mealBreakdown)
+                  Expanded(
+                    flex: meal.$3,
+                    child: Container(height: 9, color: meal.$4),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < mealValues.length; i += 2) ...[
+            Row(
+              children: [
+                Expanded(child: _MealTargetTile(meal: mealValues[i])),
+                const SizedBox(width: 8),
+                Expanded(child: _MealTargetTile(meal: mealValues[i + 1])),
+              ],
+            ),
+            if (i == 0) const SizedBox(height: 7),
+          ],
+          const SizedBox(height: 10),
+          const Text(
+            'Meal splits are suggestions, not strict limits.',
+            style: TextStyle(color: Color(0xFF756B54), fontSize: 10),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MealTargetTile extends StatelessWidget {
+  const _MealTargetTile({required this.meal});
+
+  final (String, int, int, Color) meal;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, percent, kcal, color) = meal;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F2EC),
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: const TextStyle(color: Color(0xFF756B54), fontSize: 10),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '$kcal kcal · $percent%',
+            style: const TextStyle(
+              color: Color(0xFF211F1A),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _GuideCard extends StatelessWidget {
   const _GuideCard({
     required this.guide,
     required this.canManage,
     required this.onEdit,
     required this.onDelete,
+    required this.onPersonalize,
   });
 
   final PortionGuide guide;
   final bool canManage;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onPersonalize;
 
   @override
   Widget build(BuildContext context) {
-    final imageUri = Uri.tryParse(guide.imageUrl);
-    final apiUri = Uri.tryParse(apiBaseUrl);
-    final hasImage =
-        imageUri != null &&
-        apiUri != null &&
-        imageUri.hasScheme &&
-        (imageUri.scheme == 'https' || imageUri.scheme == 'http') &&
-        imageUri.host == apiUri.host &&
-        imageUri.port == apiUri.port &&
-        imageUri.userInfo.isEmpty;
+    final imageUri = _resolveGuideImageUri(guide.imageUrl);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -457,48 +711,66 @@ class _GuideCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (hasImage)
-            Image.network(
-              guide.imageUrl,
-              height: 164,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const _ImagePlaceholder(),
-            )
-          else
-            const _ImagePlaceholder(),
+          Stack(
+            children: [
+              AspectRatio(
+                aspectRatio: 2.05,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: imageUri != null
+                      ? Image.network(
+                          imageUri.toString(),
+                          fit: BoxFit.cover,
+                          webHtmlElementStrategy:
+                              WebHtmlElementStrategy.fallback,
+                          errorBuilder: (_, _, _) => const _ImagePlaceholder(),
+                        )
+                      : const _ImagePlaceholder(),
+                ),
+              ),
+              Positioned(
+                left: 13,
+                top: 13,
+                child: Row(
+                  children: [
+                    _ImageBadge(label: _mealLabel(guide.mealType)),
+                    if (guide.referenceKcal > 0) ...[
+                      const SizedBox(width: 7),
+                      _ImageBadge(
+                        label: '~${guide.referenceKcal} kcal',
+                        dark: true,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (canManage)
+                Positioned(
+                  top: 9,
+                  right: 9,
+                  child: Material(
+                    color: Colors.white,
+                    shape: const CircleBorder(),
+                    child: PopupMenuButton<String>(
+                      tooltip: 'Manage guide',
+                      onSelected: (action) {
+                        if (action == 'edit') onEdit();
+                        if (action == 'delete') onDelete();
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'edit', child: Text('Edit')),
+                        PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 15, 16, 17),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    _MealBadge(mealType: guide.mealType),
-                    const Spacer(),
-                    if (canManage)
-                      PopupMenuButton<String>(
-                        tooltip: 'Manage guide',
-                        onSelected: (action) {
-                          if (action == 'edit') onEdit();
-                          if (action == 'delete') onDelete();
-                        },
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'edit', child: Text('Edit')),
-                          PopupMenuItem(value: 'delete', child: Text('Delete')),
-                        ],
-                      ),
-                    if (guide.referenceKcal > 0)
-                      Text(
-                        '${guide.referenceKcal} kcal',
-                        style: const TextStyle(
-                          color: Color(0xFF8B6810),
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 10),
                 Text(
                   guide.title,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -517,77 +789,55 @@ class _GuideCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
+                const _IsiPiringkuCard(),
+                const SizedBox(height: 16),
                 const Text(
-                  'THE BALANCED PLATE',
+                  'SUGGESTED AMOUNTS',
                   style: TextStyle(
-                    color: Color(0xFF9A7412),
-                    fontSize: 11,
+                    color: Color(0xFF756B54),
+                    fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
+                    letterSpacing: 1,
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _ServingItem(
-                        label: 'Vegetables',
-                        description: guide.vegetables,
-                        grams: guide.vegetablesGrams,
-                        personalizedGrams:
-                            guide.personalizedPortions?['vegetables_grams'],
-                        icon: Icons.spa_outlined,
-                        color: const Color(0xFF4D7B3B),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _ServingItem(
-                        label: 'Protein',
-                        description: guide.protein,
-                        grams: guide.proteinGrams,
-                        personalizedGrams:
-                            guide.personalizedPortions?['protein_grams'],
-                        icon: Icons.restaurant_outlined,
-                        color: const Color(0xFFB26732),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _ServingItem(
-                        label: 'Carbs',
-                        description: guide.carbohydrates,
-                        grams: guide.carbohydratesGrams,
-                        personalizedGrams:
-                            guide.personalizedPortions?['carbohydrates_grams'],
-                        icon: Icons.grain,
-                        color: const Color(0xFF9A7412),
-                      ),
-                    ),
-                  ],
+                _PortionRecommendation(
+                  label: 'Vegetables',
+                  description: guide.vegetables,
+                  grams:
+                      guide.personalizedPortions?['vegetables_grams'] ??
+                      guide.vegetablesGrams,
+                  icon: Icons.eco_outlined,
+                  color: const Color(0xFF159B62),
+                  background: const Color(0xFFE8F7F0),
                 ),
-                if (guide.personalizedPortions != null) ...[
-                  const SizedBox(height: 13),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.auto_awesome,
-                        size: 16,
-                        color: Color(0xFF9A7412),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Personalized for ${guide.personalizedPortions!['target_kcal']} kcal',
-                        style: const TextStyle(
-                          color: Color(0xFF756B54),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                const SizedBox(height: 8),
+                _PortionRecommendation(
+                  label: 'Protein',
+                  description: guide.protein,
+                  grams:
+                      guide.personalizedPortions?['protein_grams'] ??
+                      guide.proteinGrams,
+                  icon: Icons.restaurant_outlined,
+                  color: const Color(0xFFE6533A),
+                  background: const Color(0xFFFFEFEB),
+                ),
+                const SizedBox(height: 8),
+                _PortionRecommendation(
+                  label: 'Carbs',
+                  description: guide.carbohydrates,
+                  grams:
+                      guide.personalizedPortions?['carbohydrates_grams'] ??
+                      guide.carbohydratesGrams,
+                  icon: Icons.grain,
+                  color: const Color(0xFFC28F00),
+                  background: const Color(0xFFFFF3C4),
+                ),
+                const SizedBox(height: 12),
+                _PersonalizeCard(
+                  personalizedPortions: guide.personalizedPortions,
+                  onPressed: onPersonalize,
+                ),
               ],
             ),
           ),
@@ -597,98 +847,299 @@ class _GuideCard extends StatelessWidget {
   }
 }
 
-class _ServingItem extends StatelessWidget {
-  const _ServingItem({
+class _PortionRecommendation extends StatelessWidget {
+  const _PortionRecommendation({
     required this.label,
     required this.description,
     required this.grams,
-    required this.personalizedGrams,
     required this.icon,
     required this.color,
+    required this.background,
   });
 
   final String label;
   final String description;
   final int grams;
-  final int? personalizedGrams;
   final IconData icon;
   final Color color;
+  final Color background;
 
   @override
   Widget build(BuildContext context) {
-    final displayGrams = personalizedGrams ?? grams;
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 11, 10, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFAE9),
-        borderRadius: BorderRadius.circular(15),
+        color: const Color(0xFFFFFEFB),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE8E1D1)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Icon(icon, size: 19, color: color),
-          const SizedBox(height: 7),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xFF2A2108),
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, size: 19, color: color),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Color(0xFF211F1A),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (description.trim().isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF756B54),
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            displayGrams > 0 ? '${displayGrams}g' : description,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFE8E1D1)),
             ),
-          ),
-          if (displayGrams > 0 && description.trim().isNotEmpty) ...[
-            const SizedBox(height: 3),
-            Text(
-              description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            child: Text(
+              grams > 0 ? '~${grams}g' : '—',
               style: const TextStyle(
-                color: Color(0xFF756B54),
+                color: Color(0xFF4A4439),
                 fontSize: 10,
-                height: 1.25,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _MealBadge extends StatelessWidget {
-  const _MealBadge({required this.mealType});
+String _mealLabel(String mealType) => mealType.isEmpty
+    ? 'Meal'
+    : '${mealType[0].toUpperCase()}${mealType.substring(1)}';
 
-  final String mealType;
+class _ImageBadge extends StatelessWidget {
+  const _ImageBadge({required this.label, this.dark = false});
+
+  final String label;
+  final bool dark;
 
   @override
   Widget build(BuildContext context) {
-    final label = mealType.isEmpty
-        ? 'Meal'
-        : '${mealType[0].toUpperCase()}${mealType.substring(1)}';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1C2),
+        color: dark ? const Color(0xE6211F1A) : Colors.white,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFF76570B),
-          fontSize: 11,
+        style: TextStyle(
+          color: dark ? Colors.white : Color(0xFF211F1A),
+          fontSize: 10,
           fontWeight: FontWeight.w800,
         ),
+      ),
+    );
+  }
+}
+
+class _IsiPiringkuCard extends StatelessWidget {
+  const _IsiPiringkuCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F2EC),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 64,
+            height: 64,
+            child: CustomPaint(painter: _PlateDiagramPainter()),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Isi Piringku Rule',
+                  style: TextStyle(
+                    color: Color(0xFF211F1A),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Half veggies, a quarter protein, a quarter carbs for sustained energy.',
+                  style: TextStyle(
+                    color: Color(0xFF756B54),
+                    fontSize: 13,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlateDiagramPainter extends CustomPainter {
+  const _PlateDiagramPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2 - 4;
+    final circle = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawCircle(
+      center,
+      radius + 3,
+      Paint()..color = const Color(0xFFE4E1D8),
+    );
+    canvas.drawCircle(center, radius, Paint()..color = Colors.white);
+
+    canvas.save();
+    canvas.clipPath(Path()..addOval(circle));
+    // Green fills the left half; red and yellow each fill one right quarter.
+    canvas.drawRect(
+      Rect.fromLTRB(
+        center.dx - radius,
+        center.dy - radius,
+        center.dx,
+        center.dy + radius,
+      ),
+      Paint()..color = const Color(0xFF159B62),
+    );
+    canvas.drawRect(
+      Rect.fromLTRB(
+        center.dx,
+        center.dy - radius,
+        center.dx + radius,
+        center.dy,
+      ),
+      Paint()..color = const Color(0xFFE6533A),
+    );
+    canvas.drawRect(
+      Rect.fromLTRB(
+        center.dx,
+        center.dy,
+        center.dx + radius,
+        center.dy + radius,
+      ),
+      Paint()..color = const Color(0xFFF0B400),
+    );
+    canvas.restore();
+
+    // Draw even, straight white dividers after filling the plate.
+    final divider = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawLine(
+      Offset(center.dx, center.dy - radius),
+      Offset(center.dx, center.dy + radius),
+      divider,
+    );
+    canvas.drawLine(center, Offset(center.dx + radius, center.dy), divider);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _PersonalizeCard extends StatelessWidget {
+  const _PersonalizeCard({
+    required this.personalizedPortions,
+    required this.onPressed,
+  });
+
+  final Map<String, int>? personalizedPortions;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final personalized = personalizedPortions != null;
+    final target = personalizedPortions?['target_kcal'];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+      decoration: BoxDecoration(
+        color: const Color(0xFF211F1A),
+        borderRadius: BorderRadius.circular(17),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  personalized
+                      ? 'Tailored to your body'
+                      : 'Tailor to your body',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  personalized
+                      ? 'Portions scaled to your ${target ?? ''} kcal goal.'
+                      : 'Add age, activity & goal for exact portions.',
+                  style: const TextStyle(
+                    color: Color(0xFFD3D0C8),
+                    fontSize: 9,
+                    height: 1.25,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFF3B600),
+              foregroundColor: const Color(0xFF211F1A),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              minimumSize: Size.zero,
+            ),
+            child: Text(personalized ? 'View goal' : 'Personalise'),
+          ),
+        ],
       ),
     );
   }
@@ -788,22 +1239,45 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
     final isEditing = widget.guide != null;
     return AlertDialog(
       title: Text(isEditing ? 'Edit portion guide' : 'Add portion guide'),
+      titleTextStyle: const TextStyle(
+        color: Color(0xFF211F1A),
+        fontSize: 22,
+        fontWeight: FontWeight.w800,
+      ),
+      backgroundColor: const Color(0xFFFBF8F1),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
+      contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
       content: SizedBox(
-        width: 460,
-        height: 540,
+        width: 520,
+        height: math.min(440, MediaQuery.sizeOf(context).height * 0.58),
         child: Form(
           key: _formKey,
           child: ListView(
+            padding: const EdgeInsets.symmetric(vertical: 4),
             children: [
               TextFormField(
                 controller: _titleController,
                 maxLength: 120,
-                decoration: const InputDecoration(labelText: 'Title'),
+                decoration: _fieldDecoration(label: 'Title').copyWith(
+                  counterText: '',
+                  suffix: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _titleController,
+                    builder: (context, value, _) => Text(
+                      '${value.text.length}/120',
+                      style: const TextStyle(
+                        color: Color(0xFF756B54),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
                 validator: (value) => _required(value, 'Title'),
               ),
+              const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: _mealType,
-                decoration: const InputDecoration(labelText: 'Meal'),
+                decoration: _fieldDecoration(label: 'Meal'),
                 items: const [
                   DropdownMenuItem(
                     value: 'breakfast',
@@ -817,65 +1291,57 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
                   if (value != null) setState(() => _mealType = value);
                 },
               ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
+                decoration: _fieldDecoration(
+                  label: 'Description',
+                  hint: 'A short note about this meal',
+                ),
                 minLines: 2,
-                maxLines: 4,
+                maxLines: 3,
                 validator: (value) => _required(value, 'Description'),
               ),
+              const SizedBox(height: 16),
+              _portionInputSection(
+                label: 'Vegetables',
+                descriptionController: _vegetablesController,
+                gramsController: _vegetablesGramsController,
+                hint: 'e.g. Timun, tomat',
+                validationLabel: 'Vegetable portion',
+                accent: const Color(0xFF159B62),
+              ),
               const SizedBox(height: 12),
-              const Text(
-                'Vegetables',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              _portionInputSection(
+                label: 'Protein',
+                descriptionController: _proteinController,
+                gramsController: _proteinGramsController,
+                hint: 'e.g. Ayam, telur',
+                validationLabel: 'Protein portion',
+                accent: const Color(0xFFE6533A),
               ),
-              TextFormField(
-                controller: _vegetablesController,
-                decoration: const InputDecoration(
-                  labelText: 'Portion description',
-                  hintText: 'e.g. Half the plate',
-                ),
-                validator: (value) => _required(value, 'Vegetable portion'),
-              ),
-              _gramsField(_vegetablesGramsController, 'Vegetable grams'),
               const SizedBox(height: 12),
-              const Text(
-                'Protein',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              _portionInputSection(
+                label: 'Carbohydrates',
+                descriptionController: _carbohydratesController,
+                gramsController: _carbohydratesGramsController,
+                hint: 'e.g. Nasi',
+                validationLabel: 'Carbohydrate portion',
+                accent: const Color(0xFFC28F00),
               ),
-              TextFormField(
-                controller: _proteinController,
-                decoration: const InputDecoration(
-                  labelText: 'Portion description',
-                  hintText: 'e.g. A quarter of the plate',
-                ),
-                validator: (value) => _required(value, 'Protein portion'),
-              ),
-              _gramsField(_proteinGramsController, 'Protein grams'),
-              const SizedBox(height: 12),
-              const Text(
-                'Carbohydrates',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              TextFormField(
-                controller: _carbohydratesController,
-                decoration: const InputDecoration(
-                  labelText: 'Portion description',
-                  hintText: 'e.g. A quarter of the plate',
-                ),
-                validator: (value) => _required(value, 'Carbohydrate portion'),
-              ),
-              _gramsField(_carbohydratesGramsController, 'Carbohydrate grams'),
+              const SizedBox(height: 14),
               _gramsField(
                 _referenceKcalController,
                 'Reference calories (kcal)',
                 suffix: 'kcal',
               ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _imageUrlController,
                 keyboardType: TextInputType.url,
-                decoration: const InputDecoration(
-                  labelText: 'Image URL (optional)',
+                decoration: _fieldDecoration(
+                  label: 'Image URL (optional)',
+                  hint: 'Paste a public image link',
                 ),
                 validator: _validOptionalUrl,
               ),
@@ -893,10 +1359,111 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFFEFB60A),
             foregroundColor: const Color(0xFF2A2108),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           ),
           child: Text(isEditing ? 'Save changes' : 'Create guide'),
         ),
       ],
+      actionsPadding: const EdgeInsets.fromLTRB(16, 4, 20, 16),
+    );
+  }
+
+  Widget _portionInputSection({
+    required String label,
+    required TextEditingController descriptionController,
+    required TextEditingController gramsController,
+    required String hint,
+    required String validationLabel,
+    required Color accent,
+  }) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.045),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accent.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Color(0xFF211F1A),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: descriptionController,
+                  decoration: _fieldDecoration(hint: hint),
+                  validator: (value) => _required(value, validationLabel),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 112,
+                child: _gramsField(gramsController, 'Amount'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  InputDecoration _fieldDecoration({
+    String? label,
+    String? hint,
+    String? suffix,
+  }) {
+    const borderColor = Color(0xFFE4DDCF);
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      suffixText: suffix,
+      filled: true,
+      fillColor: const Color(0xFFFAF8F3),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: borderColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFEFB60A), width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD94B42)),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: Color(0xFFD94B42), width: 1.5),
+      ),
     );
   }
 
@@ -908,7 +1475,7 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(labelText: label, suffixText: suffix),
+      decoration: _fieldDecoration(label: label, suffix: suffix),
       validator: (value) {
         final grams = int.tryParse(value?.trim() ?? '');
         if (grams == null || grams < 1 || grams > 2000) {
@@ -927,19 +1494,8 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
   String? _validOptionalUrl(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     final uri = Uri.tryParse(value.trim());
-    final apiUri = Uri.tryParse(apiBaseUrl);
-    if (uri == null ||
-        apiUri == null ||
-        !uri.hasScheme ||
-        uri.host.isEmpty ||
-        (uri.scheme != 'https' && uri.scheme != 'http') ||
-        uri.host != apiUri.host ||
-        uri.port != apiUri.port ||
-        uri.userInfo.isNotEmpty) {
-      final allowedHost = apiUri?.hasAuthority == true
-          ? '${apiUri!.host}:${apiUri.port}'
-          : 'the API server';
-      return 'Use an HTTP or HTTPS image URL from $allowedHost';
+    if (_resolveGuideImageUri(value) == null || uri == null || !uri.hasScheme) {
+      return 'Enter a valid HTTP or HTTPS image URL';
     }
     return null;
   }
