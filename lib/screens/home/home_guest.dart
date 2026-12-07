@@ -13,15 +13,33 @@ class MyHomePageGuest extends StatelessWidget {
     return Scaffold(
       appBar: AppBars(),
       body: Padding(
-        padding: EdgeInsetsGeometry.all(12),
+        padding: EdgeInsetsGeometry.all(16),
         child: Column(
           children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Column(
+                children: [
+                  Text(
+                    'Welcome to Caloreat',
+                    style: Theme.of(context).primaryTextTheme.titleLarge!
+                        .copyWith(fontWeight: FontWeight.bold, fontSize: 30),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Explore healthy food & balanced portions',
+                    style: Theme.of(context).primaryTextTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 30),
             HomeSearchBar(),
-            const SizedBox(height: 10),
+            const SizedBox(height: 15),
             IsiPiringkuCard(),
-            const SizedBox(height: 10),
+            const SizedBox(height: 15),
             CommunityReviewsCard(),
-            const SizedBox(height: 10),
+            const SizedBox(height: 15),
           ],
         ),
       ),
