@@ -3,8 +3,6 @@ import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
-import 'package:caloreat_mobile/widgets/app_bar.dart';
-import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:caloreat_mobile/widgets/review/review_card.dart';
 import 'package:caloreat_mobile/widgets/review/review_star_filter.dart';
 import 'package:caloreat_mobile/widgets/review/review_summary_dashboard.dart';
@@ -54,8 +52,12 @@ class _ReviewsPageState extends State<ReviewsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBars(),
-      bottomNavigationBar: const BottomNavBar(currentIndex: 4),
+      appBar: AppBar(
+        title: const Text('Reviews'),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
       floatingActionButton: WriteReviewBtn(onReviewCreated: _reload),
       body: FutureBuilder<List<Review>>(
         future: _reviewFuture,

@@ -1,7 +1,9 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/user.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:caloreat_mobile/screens/reviews/reviews.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
+import 'package:caloreat_mobile/widgets/review/reviews_tile.dart';
 import 'package:caloreat_mobile/widgets/user_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -59,6 +61,15 @@ class _ProfilePageState extends State<ProfilePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _ProfileCard(user: _user),
+                  const SizedBox(height: 16),
+                  ReviewsTile(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ReviewsPage()),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 24),
                   _LogoutButton(isLoading: _isLoggingOut, onPressed: _logout),
                 ],

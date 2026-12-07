@@ -2,7 +2,6 @@ import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/screens/catalog.dart';
 import 'package:caloreat_mobile/screens/home.dart';
 import 'package:caloreat_mobile/screens/portion.dart';
-import 'package:caloreat_mobile/screens/reviews/reviews.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
@@ -39,7 +38,6 @@ class BottomNavBar extends StatelessWidget {
       1 => const CatalogPage(),
       2 => const CaloriePage(),
       3 => const PortionPage(),
-      4 => const ReviewsPage(),
       _ => MyHomePage(),
     };
 
@@ -79,11 +77,6 @@ class BottomNavBar extends StatelessWidget {
           icon: Icon(Icons.pie_chart_outline),
           activeIcon: Icon(Icons.pie_chart),
           label: 'Portion',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.rate_review_outlined),
-          activeIcon: Icon(Icons.rate_review),
-          label: 'Reviews',
         ),
       ],
     );
