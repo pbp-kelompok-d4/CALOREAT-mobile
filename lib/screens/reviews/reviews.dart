@@ -4,7 +4,7 @@ import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/review/review_card.dart';
-import 'package:caloreat_mobile/widgets/review/review_star_filter.dart';
+import 'package:caloreat_mobile/widgets/review/review_filter_header.dart';
 import 'package:caloreat_mobile/widgets/review/review_summary_dashboard.dart';
 import 'package:caloreat_mobile/widgets/review/write_review_btn.dart';
 import 'package:material_ui/material_ui.dart';
@@ -99,7 +99,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
                   ),
                   SliverPersistentHeader(
                     pinned: true,
-                    delegate: _ReviewFilterHeaderDelegate(
+                    delegate: ReviewFilterHeaderDelegate(
                       height: filterBarHeight,
                       backgroundColor: Theme.of(
                         context,
@@ -212,58 +212,5 @@ class _ReviewsPageState extends State<ReviewsPage> {
         },
       ),
     );
-  }
-}
-
-class _ReviewFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
-  const _ReviewFilterHeaderDelegate({
-    required this.height,
-    required this.backgroundColor,
-    required this.selectedStar,
-    required this.onSelected,
-  });
-
-  final double height;
-  final Color backgroundColor;
-  final int? selectedStar;
-  final ValueChanged<int?> onSelected;
-
-  @override
-  double get minExtent => height;
-
-  @override
-  double get maxExtent => height;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        border: overlapsContent
-            ? const Border(bottom: BorderSide(color: AppColors.border))
-            : null,
-      ),
-      child: Align(
-        alignment: Alignment.center,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: ReviewStarFilter(
-            selectedStar: selectedStar,
-            onSelected: onSelected,
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(covariant _ReviewFilterHeaderDelegate oldDelegate) {
-    return oldDelegate.height != height ||
-        oldDelegate.backgroundColor != backgroundColor ||
-        oldDelegate.selectedStar != selectedStar;
   }
 }
