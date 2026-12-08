@@ -344,33 +344,44 @@ class _CatalogPageState extends State<CatalogPage> {
   Widget _buildNutriscoreStrip(String activeGrade) {
     const grades = ['A', 'B', 'C', 'D', 'E'];
     final upperGrade = activeGrade.toUpperCase();
+    final semanticLabel = grades.contains(upperGrade)
+        ? 'Nutri-Score $upperGrade'
+        : 'Nutri-Score tidak tersedia';
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: grades.map((grade) {
-        final isActive = grade == upperGrade;
-        return Container(
-          margin: const EdgeInsets.only(left: 2),
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          decoration: BoxDecoration(
-            color: isActive ? _nutriscoreColor(grade) : Colors.grey.shade300,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Text(
-            grade,
-            style: const TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+    return Semantics(
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: grades.map((grade) {
+          final isActive = grade == upperGrade;
+          return Container(
+            margin: const EdgeInsets.only(left: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            decoration: BoxDecoration(
+              color: isActive ? _nutriscoreColor(grade) : Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(4),
             ),
-          ),
-        );
-      }).toList(),
+            child: Text(
+              grade,
+              style: const TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final double cardExtent =
+        300.0 + (textScale > 1.0 ? (textScale - 1.0) * 140.0 : 0.0);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBars(),
@@ -543,11 +554,11 @@ class _CatalogPageState extends State<CatalogPage> {
                   vertical: 8,
                 ),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    mainAxisExtent: 282,
+                    mainAxisExtent: cardExtent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => _buildFoodCard(_foods[index]),
@@ -729,10 +740,10 @@ class _CatalogPageState extends State<CatalogPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Flexible(
-                          child: RichText(
+                          child: Text.rich(
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            text: TextSpan(
+                            TextSpan(
                               children: [
                                 TextSpan(
                                   text: food.kcal != null
@@ -761,18 +772,20 @@ class _CatalogPageState extends State<CatalogPage> {
                     const Spacer(),
                     SizedBox(
                       width: double.infinity,
-                      height: 30,
                       child: OutlinedButton(
                         onPressed: () => _showMacroDetail(food),
                         style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.zero,
+                          minimumSize: const Size.fromHeight(48),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
                           side: const BorderSide(color: Color(0xFFD4AF37)),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(24),
                           ),
                         ),
                         child: const Text(
                           'Lihat makro detail',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
