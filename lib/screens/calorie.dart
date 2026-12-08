@@ -1210,7 +1210,6 @@ class _MealRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = entries.fold<double>(0, (sum, entry) => sum + entry.kcal);
-    final foodNames = entries.map((entry) => entry.name).join(', ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Column(
@@ -1239,15 +1238,14 @@ class _MealRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      foodNames.isEmpty ? 'Nothing logged yet' : foodNames,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 10,
+                    if (entries.isEmpty)
+                      const Text(
+                        'Nothing logged yet',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 10,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -1277,7 +1275,7 @@ class _MealRow extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      '${_formatNumber(entry.grams)} g${entry.brand.isEmpty ? '' : ' · ${entry.brand}'}',
+                      '- ${_formatNumber(entry.grams)}g : ${entry.name}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
