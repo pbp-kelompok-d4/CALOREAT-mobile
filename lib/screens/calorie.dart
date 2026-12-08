@@ -25,6 +25,8 @@ class _CaloriePageState extends State<CaloriePage> {
   final _api = CalorieApiClient();
   late DateTime _selectedDate;
   late Future<_CalorieSnapshot> _snapshotFuture;
+  late bool _pendingInitialEntry;
+  bool _saveOutcomeUncertain = false;
 
   String get _dateKey => _dateOnly(_selectedDate);
 
@@ -33,16 +35,26 @@ class _CaloriePageState extends State<CaloriePage> {
     super.initState();
     _selectedDate = _dateOnlyValue(DateTime.now());
     _snapshotFuture = _loadSnapshot();
-    if (widget.initialMeal != null || widget.initialBarcodeLookup) {
+    _pendingInitialEntry =
+        widget.initialMeal != null || widget.initialBarcodeLookup;
+    if (_pendingInitialEntry) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _addEntry(
-            meal: widget.initialMeal,
-            focusBarcode: widget.initialBarcodeLookup,
-          );
-        }
+        _openInitialEntryWhenLoaded();
       });
     }
+  }
+
+  void _openInitialEntryWhenLoaded() {
+    if (!_pendingInitialEntry) return;
+    final future = _snapshotFuture;
+    future.then((_) {
+      if (!mounted || !_pendingInitialEntry) return;
+      _pendingInitialEntry = false;
+      _addEntry(
+        meal: widget.initialMeal,
+        focusBarcode: widget.initialBarcodeLookup,
+      );
+    }, onError: (_) {});
   }
 
   Future<_CalorieSnapshot> _loadSnapshot() async {
@@ -71,6 +83,7 @@ class _CaloriePageState extends State<CaloriePage> {
     setState(() {
       _snapshotFuture = _loadSnapshot();
     });
+    _openInitialEntryWhenLoaded();
   }
 
   void _moveDate(int days) {
@@ -116,6 +129,26 @@ class _CaloriePageState extends State<CaloriePage> {
   }
 
   Future<void> _addEntry({String? meal, bool focusBarcode = false}) async {
+    if (_saveOutcomeUncertain) {
+      final future = _loadSnapshot();
+      setState(() => _snapshotFuture = future);
+      try {
+        await future;
+        if (!mounted) return;
+        _saveOutcomeUncertain = false;
+        _message(
+          'Tracker refreshed. Check the meal list before trying that entry again.',
+        );
+      } catch (_) {
+        if (mounted) {
+          _message(
+            'Could not confirm the previous save. Refresh and check first.',
+          );
+        }
+        return;
+      }
+      return;
+    }
     final values = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => _EntryEditorDialog(
@@ -134,7 +167,23 @@ class _CaloriePageState extends State<CaloriePage> {
       _message('Makanan berhasil dicatat.');
     } catch (error) {
       if (!mounted) return;
-      _message('Catatan belum tersimpan: $error');
+      _saveOutcomeUncertain = true;
+      final future = _loadSnapshot();
+      setState(() => _snapshotFuture = future);
+      try {
+        await future;
+        if (!mounted) return;
+        _saveOutcomeUncertain = false;
+        _message(
+          'Save response failed. Tracker refreshed; check the meal list before retrying.',
+        );
+      } catch (_) {
+        if (mounted) {
+          _message(
+            'Save status is unknown. Refresh and check before retrying.',
+          );
+        }
+      }
     }
   }
 

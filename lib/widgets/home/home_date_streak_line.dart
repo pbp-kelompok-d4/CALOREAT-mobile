@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:caloreat_mobile/models/calorie_models.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/services/calorie_api_client.dart';
@@ -12,9 +14,12 @@ class HomeDateStreakLine extends StatefulWidget {
   State<HomeDateStreakLine> createState() => _HomeDateStreakLineState();
 }
 
-class _HomeDateStreakLineState extends State<HomeDateStreakLine> {
+class _HomeDateStreakLineState extends State<HomeDateStreakLine>
+    with WidgetsBindingObserver {
   Future<List<CalorieDayTotal>>? _weekFuture;
   String? _loadedToken;
+  String? _loadedDate;
+  Timer? _dayRolloverTimer;
 
   static DateTime get _today {
     final now = DateTime.now();
@@ -45,23 +50,64 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine> {
         '${months[date.month - 1]} ${date.year}';
   }
 
-  Future<List<CalorieDayTotal>> _loadWeek(String? token) {
+  Future<List<CalorieDayTotal>> _loadWeek(String? token, String date) {
     if (token == null || token.isEmpty) {
       return Future.error(const CalorieApiException(401, 'Not logged in.'));
     }
-    return context.read<CalorieApiClient>().getWeekSummary(
-      token,
-      _dateKey(_today),
-    );
+    return context.read<CalorieApiClient>().getWeekSummary(token, date);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final token = context.watch<AuthState>().token;
-    if (_weekFuture == null || token != _loadedToken) {
+    final date = _dateKey(_today);
+    if (_weekFuture == null || token != _loadedToken || date != _loadedDate) {
       _loadedToken = token;
-      _weekFuture = _loadWeek(token);
+      _loadedDate = date;
+      _weekFuture = _loadWeek(token, date);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleDayRollover();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _dayRolloverTimer?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleDayRollover() {
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _dayRolloverTimer = Timer(tomorrow.difference(now), () {
+      if (!mounted) return;
+      _reload();
+      _scheduleDayRollover();
+    });
+  }
+
+  void _reload() {
+    final token = context.read<AuthState>().token;
+    final date = _dateKey(_today);
+    setState(() {
+      _loadedToken = token;
+      _loadedDate = date;
+      _weekFuture = _loadWeek(token, date);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final date = _dateKey(_today);
+    if (state == AppLifecycleState.resumed && date != _loadedDate) {
+      _reload();
     }
   }
 
@@ -81,6 +127,7 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine> {
   Widget build(BuildContext context) {
     final date = _today;
     return FutureBuilder<List<CalorieDayTotal>>(
+      key: ValueKey('$_loadedToken|$_loadedDate'),
       future: _weekFuture,
       builder: (context, snapshot) {
         final count = snapshot.data == null

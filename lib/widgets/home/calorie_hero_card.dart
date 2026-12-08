@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/calorie_models.dart';
 import 'package:caloreat_mobile/screens/calorie.dart';
@@ -18,9 +20,12 @@ class CalorieHeroCard extends StatefulWidget {
   State<CalorieHeroCard> createState() => _CalorieHeroCardState();
 }
 
-class _CalorieHeroCardState extends State<CalorieHeroCard> {
+class _CalorieHeroCardState extends State<CalorieHeroCard>
+    with WidgetsBindingObserver {
   Future<CalorieSummary>? _summaryFuture;
   String? _loadedToken;
+  String? _loadedDate;
+  Timer? _dayRolloverTimer;
 
   static String _todayIso() {
     final now = DateTime.now();
@@ -44,28 +49,65 @@ class _CalorieHeroCardState extends State<CalorieHeroCard> {
     return isNegative ? '-$buffer' : buffer.toString();
   }
 
-  Future<CalorieSummary> _fetchSummary(String? token) async {
+  Future<CalorieSummary> _fetchSummary(String? token, String date) async {
     if (token == null || token.isEmpty) {
       throw const CalorieApiException(401, 'Not logged in.');
     }
-    return context.read<CalorieApiClient>().getSummary(token, _todayIso());
+    return context.read<CalorieApiClient>().getSummary(token, date);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final token = context.watch<AuthState>().token;
-    if (_summaryFuture == null || token != _loadedToken) {
+    final date = _todayIso();
+    if (_summaryFuture == null ||
+        token != _loadedToken ||
+        date != _loadedDate) {
       _loadedToken = token;
-      _summaryFuture = _fetchSummary(token);
+      _loadedDate = date;
+      _summaryFuture = _fetchSummary(token, date);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleDayRollover();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _dayRolloverTimer?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleDayRollover() {
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _dayRolloverTimer = Timer(tomorrow.difference(now), () {
+      if (!mounted) return;
+      _reload();
+      _scheduleDayRollover();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _loadedDate != _todayIso()) {
+      _reload();
     }
   }
 
   void _reload() {
     final token = context.read<AuthState>().token;
+    final date = _todayIso();
     setState(() {
       _loadedToken = token;
-      _summaryFuture = _fetchSummary(token);
+      _loadedDate = date;
+      _summaryFuture = _fetchSummary(token, date);
     });
   }
 
@@ -102,6 +144,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
             child: FutureBuilder<CalorieSummary>(
+              key: ValueKey('$_loadedToken|$_loadedDate'),
               future: _summaryFuture,
               builder: (context, snapshot) {
                 return _buildBody(
@@ -410,12 +453,15 @@ class _GoalStatusBadge extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 7),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              color: foreground,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              softWrap: true,
+              style: GoogleFonts.outfit(
+                color: foreground,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
