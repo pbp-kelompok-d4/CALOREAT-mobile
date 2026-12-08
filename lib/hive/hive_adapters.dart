@@ -4,4 +4,4 @@ import 'package:hive_ce/hive_ce.dart';
 part 'hive_adapters.g.dart';
 
 @GenerateAdapters([AdapterSpec<Review>()])
-void _() {}
+class HiveAdapters {}

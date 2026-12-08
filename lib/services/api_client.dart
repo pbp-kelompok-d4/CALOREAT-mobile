@@ -106,6 +106,7 @@ class ApiClient {
   }
 
   static const Duration _requestTimeout = Duration(seconds: 15);
+  bool isReviewsOffline = false;
 
   // Review model
   Future<List<Review>> getReviews({String? token}) async {
@@ -127,6 +128,7 @@ class ApiClient {
           .map((item) => Review.fromJson(item as Map<String, dynamic>))
           .toList();
 
+      isReviewsOffline = false;
       if (Hive.isBoxOpen('reviewBox')) {
         final box = Hive.box<Review>('reviewBox');
         await box.clear();
@@ -138,7 +140,10 @@ class ApiClient {
     } catch (_) {
       if (Hive.isBoxOpen('reviewBox')) {
         final cached = Hive.box<Review>('reviewBox').values.toList();
-        if (cached.isNotEmpty) return cached;
+        if (cached.isNotEmpty) {
+          isReviewsOffline = true;
+          return cached;
+        }
       }
       rethrow;
     }

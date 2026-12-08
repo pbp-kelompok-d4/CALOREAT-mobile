@@ -6,6 +6,7 @@ import 'package:caloreat_mobile/widgets/review/review_card.dart';
 import 'package:caloreat_mobile/widgets/review/review_filter_header.dart';
 import 'package:caloreat_mobile/widgets/review/review_summary_dashboard.dart';
 import 'package:caloreat_mobile/widgets/review/write_review_btn.dart';
+import 'package:caloreat_mobile/widgets/snack_bar.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -30,14 +31,20 @@ class _ReviewsPageState extends State<ReviewsPage> {
   }
 
   Future<void> _reload() async {
-    final future = context.read<ApiClient>().getReviews(
-      token: context.read<AuthState>().token,
-    );
+    HapticFeedback.mediumImpact();
+    final apiClient = context.read<ApiClient>();
+    final future = apiClient.getReviews(token: context.read<AuthState>().token);
     setState(() {
       _reviewFuture = future;
     });
     try {
       await future;
+      if (mounted && apiClient.isReviewsOffline) {
+        showReviewSnackBar(
+          context,
+          message: 'Could not reach the server. Check your connection.',
+        );
+      }
     } catch (_) {
       // Handled by FutureBuilder's error branch.
     }
@@ -54,6 +61,21 @@ class _ReviewsPageState extends State<ReviewsPage> {
           },
         ),
         title: const Text('Reviews'),
+        actions: [
+          FutureBuilder(
+            future: _reviewFuture,
+            builder: (context, _) => context.read<ApiClient>().isReviewsOffline
+                ? const Padding(
+                    padding: EdgeInsets.only(right: 24),
+                    child: Icon(
+                      Icons.cloud_off_rounded,
+                      color: AppColors.danger,
+                      semanticLabel: 'Offline',
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
