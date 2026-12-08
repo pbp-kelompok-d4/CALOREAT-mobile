@@ -2,6 +2,7 @@ import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/screens/profile.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/user_avatar.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -52,6 +53,7 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () {
+                  HapticFeedback.mediumImpact();
                   Navigator.push(
                     context,
                     MaterialPageRoute(

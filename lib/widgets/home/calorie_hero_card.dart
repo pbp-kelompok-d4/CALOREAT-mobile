@@ -4,6 +4,7 @@ import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/services/calorie_api_client.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -69,6 +70,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard> {
   }
 
   void _handleTap() {
+    HapticFeedback.mediumImpact();
     if (widget.onTap != null) {
       widget.onTap!();
       return;

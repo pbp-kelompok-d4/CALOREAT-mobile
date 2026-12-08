@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -39,6 +40,8 @@ class BottomNavBar extends StatelessWidget {
     }
 
     if (index == currentIndex) return;
+
+    HapticFeedback.mediumImpact();
 
     final isGuest = !context.read<AuthState>().isLoggedIn;
     if (isGuest && _guestLockedTabs.contains(index)) {

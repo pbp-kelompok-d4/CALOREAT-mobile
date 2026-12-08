@@ -5,6 +5,7 @@ import 'package:caloreat_mobile/screens/reviews/reviews.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/review/reviews_tile.dart';
 import 'package:caloreat_mobile/widgets/user_avatar.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -45,6 +46,12 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            Navigator.maybePop(context);
+          },
+        ),
         title: const Text('Profile'),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         scrolledUnderElevation: 0,

@@ -1,4 +1,5 @@
 import 'package:caloreat_mobile/main.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ReviewStarFilter extends StatelessWidget {
@@ -61,7 +62,10 @@ class ReviewStarFilter extends StatelessWidget {
       ),
       selected: isSelected,
       showCheckmark: false,
-      onSelected: (_) => onSelected(star),
+      onSelected: (_) {
+        HapticFeedback.mediumImpact();
+        onSelected(star);
+      },
       selectedColor: AppColors.textPrimary,
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
