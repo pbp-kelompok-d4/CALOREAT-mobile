@@ -86,64 +86,67 @@ class _ProfilePageState extends State<ProfilePage> {
     final profile = stats?.calorieProfile;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: AppColors.background,
       builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Personal details',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 14),
-              _DetailLine(label: 'Name', value: _user?.name ?? '—'),
-              _DetailLine(label: 'Email', value: _user?.email ?? '—'),
-              _DetailLine(
-                label: 'Gender',
-                value: profile == null
-                    ? 'Not available'
-                    : _formatGender(profile.sex),
-              ),
-              _DetailLine(
-                label: 'Birth date',
-                value: profile == null
-                    ? 'Not available'
-                    : _formatBirthDate(profile.birthDate),
-              ),
-              if (profile != null) ...[
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Personal details',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 14),
+                _DetailLine(label: 'Name', value: _user?.name ?? '—'),
+                _DetailLine(label: 'Email', value: _user?.email ?? '—'),
                 _DetailLine(
-                  label: 'Height',
-                  value: _formatMeasurement(profile.heightCm, 'cm'),
+                  label: 'Gender',
+                  value: profile == null
+                      ? 'Not available'
+                      : _formatGender(profile.sex),
                 ),
                 _DetailLine(
-                  label: 'Weight',
-                  value: _formatMeasurement(profile.weightKg, 'kg'),
+                  label: 'Birth date',
+                  value: profile == null
+                      ? 'Not available'
+                      : _formatBirthDate(profile.birthDate),
                 ),
-                _DetailLine(
-                  label: 'Daily calorie target',
-                  value: profile.goalKcal == null
-                      ? 'Not set'
-                      : '${profile.goalKcal} kcal',
+                if (profile != null) ...[
+                  _DetailLine(
+                    label: 'Height',
+                    value: _formatMeasurement(profile.heightCm, 'cm'),
+                  ),
+                  _DetailLine(
+                    label: 'Weight',
+                    value: _formatMeasurement(profile.weightKg, 'kg'),
+                  ),
+                  _DetailLine(
+                    label: 'Daily calorie target',
+                    value: profile.goalKcal == null
+                        ? 'Not set'
+                        : '${profile.goalKcal} kcal',
+                  ),
+                ],
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      _openCalorieSettings();
+                    },
+                    child: const Text('Edit nutrition details'),
+                  ),
                 ),
               ],
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _openCalorieSettings();
-                  },
-                  child: const Text('Edit nutrition details'),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
