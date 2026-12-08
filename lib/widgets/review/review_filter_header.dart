@@ -31,7 +31,7 @@ class ReviewFilterHeaderDelegate extends SliverPersistentHeaderDelegate {
       decoration: BoxDecoration(
         color: backgroundColor,
         border: overlapsContent
-            ? const Border(bottom: BorderSide(color: AppColors.border))
+            ? Border(bottom: BorderSide(color: AppColors.border))
             : null,
       ),
       child: Align(

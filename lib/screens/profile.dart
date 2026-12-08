@@ -201,6 +201,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final appTheme = context.watch<AppThemeController>();
     return Scaffold(
       appBar: AppBar(
         leading: Padding(
@@ -213,7 +214,7 @@ class _ProfilePageState extends State<ProfilePage> {
             },
             style: IconButton.styleFrom(
               backgroundColor: AppColors.surface,
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: AppColors.border),
               shape: const CircleBorder(),
             ),
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 17),
@@ -276,7 +277,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 snapshot.data?.calorieProfile.goalKcal;
                             return Text(
                               target == null ? 'Set goal' : '$target kcal',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 13,
                               ),
@@ -284,6 +285,17 @@ class _ProfilePageState extends State<ProfilePage> {
                           },
                         ),
                         onTap: _openCalorieTracker,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  const _SectionLabel('PREFERENCES'),
+                  const SizedBox(height: 8),
+                  _SettingsGroup(
+                    children: [
+                      _DarkModeRow(
+                        isEnabled: appTheme.isDarkMode,
+                        onChanged: appTheme.setDarkMode,
                       ),
                     ],
                   ),
@@ -430,7 +442,7 @@ class _ProfileCard extends StatelessWidget {
                     email,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                     ),
@@ -450,7 +462,7 @@ class _ProfileCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.local_fire_department_rounded,
                           size: 13,
                           color: AppColors.primaryDark,
@@ -458,7 +470,7 @@ class _ProfileCard extends StatelessWidget {
                         const SizedBox(width: 3),
                         Text(
                           '${streak == 7 ? '7+' : streak}-day streak',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.primaryDark,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -479,7 +491,7 @@ class _ProfileCard extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               backgroundColor: AppColors.surfaceSubtle,
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: AppColors.border),
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
               visualDensity: VisualDensity.compact,
             ),
@@ -545,7 +557,7 @@ class _StatsRow extends StatelessWidget {
                         values[index].$2,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 11,
                         ),
@@ -578,7 +590,7 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     label,
-    style: const TextStyle(
+    style: TextStyle(
       color: AppColors.textSecondary,
       fontSize: 12,
       fontWeight: FontWeight.w700,
@@ -610,7 +622,7 @@ class _SettingsGroup extends StatelessWidget {
       child: Column(
         children: [
           for (var index = 0; index < children.length; index++) ...[
-            if (index > 0) const Divider(height: 1, color: AppColors.border),
+            if (index > 0) Divider(height: 1, color: AppColors.border),
             children[index],
           ],
         ],
@@ -625,13 +637,13 @@ class _SettingsRow extends StatelessWidget {
     required this.iconBackground,
     required this.title,
     required this.onTap,
-    this.iconColor = AppColors.textPrimary,
+    this.iconColor,
     this.trailing,
   });
 
   final IconData icon;
   final Color iconBackground;
-  final Color iconColor;
+  final Color? iconColor;
   final String title;
   final VoidCallback onTap;
   final Widget? trailing;
@@ -656,7 +668,11 @@ class _SettingsRow extends StatelessWidget {
                 color: iconBackground,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(icon, color: iconColor, size: 21),
+              child: Icon(
+                icon,
+                color: iconColor ?? AppColors.textPrimary,
+                size: 21,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -677,6 +693,61 @@ class _SettingsRow extends StatelessWidget {
   );
 }
 
+class _DarkModeRow extends StatelessWidget {
+  const _DarkModeRow({required this.isEnabled, required this.onChanged});
+
+  final bool isEnabled;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    child: Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceSubtle,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Icon(Icons.dark_mode_outlined, color: Color(0xFF3478E5)),
+        ),
+        const SizedBox(width: 12),
+        const Expanded(
+          child: Text(
+            'Dark mode',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+        ),
+        Switch(
+          value: isEnabled,
+          onChanged: onChanged,
+          thumbColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.selected)
+                ? const Color(0xFF161511)
+                : Colors.white;
+          }),
+          trackColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return AppColors.primary;
+            }
+            return AppColors.darkMode
+                ? const Color(0xFF444038)
+                : const Color(0xFFE8E2D6);
+          }),
+          trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.selected)
+                ? Colors.transparent
+                : AppColors.border;
+          }),
+        ),
+      ],
+    ),
+  );
+}
+
 class _DetailLine extends StatelessWidget {
   const _DetailLine({required this.label, required this.value});
   final String label;
@@ -688,10 +759,7 @@ class _DetailLine extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(color: AppColors.textSecondary),
-          ),
+          child: Text(label, style: TextStyle(color: AppColors.textSecondary)),
         ),
         Flexible(
           child: Text(
@@ -717,7 +785,7 @@ class _LogoutButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: isLoading ? null : onPressed,
       icon: isLoading
-          ? const SizedBox(
+          ? SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(
@@ -730,7 +798,7 @@ class _LogoutButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         backgroundColor: tint,
         foregroundColor: AppColors.danger,
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
         minimumSize: const Size.fromHeight(54),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),

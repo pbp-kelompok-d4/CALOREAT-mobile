@@ -27,7 +27,9 @@ class UserAvatar extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.textPrimary,
+          color: AppColors.darkMode
+              ? const Color(0xFF77746B)
+              : AppColors.textPrimary,
           border: Border.all(color: AppColors.primary, width: 2.5),
         ),
         child: Text(

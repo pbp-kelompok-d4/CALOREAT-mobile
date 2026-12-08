@@ -118,7 +118,7 @@ class _LoginFormState extends State<LoginForm> {
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size.fromHeight(54),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: AppColors.border),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),

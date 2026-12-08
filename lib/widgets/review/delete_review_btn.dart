@@ -100,7 +100,7 @@ class _DeleteReviewBtnState extends State<DeleteReviewBtn> {
     return IconButton(
       onPressed: _isDeleting ? null : _confirmAndDelete,
       icon: _isDeleting
-          ? const SizedBox(
+          ? SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(

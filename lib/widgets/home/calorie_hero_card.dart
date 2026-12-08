@@ -128,7 +128,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.textPrimary,
+        color: AppColors.heroSurface,
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
@@ -187,7 +187,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.cloud_off_outlined,
                 color: AppColors.onHeroMuted,
                 size: 20,
@@ -197,7 +197,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
                 child: Text(
                   'Could not load today\'s calories',
                   style: GoogleFonts.outfit(
-                    color: Colors.white,
+                    color: AppColors.heroTextPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -220,7 +220,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
             label: const Text('Retry'),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.textPrimary,
+              foregroundColor: AppColors.heroTextPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -243,7 +243,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
           Text(
             'Set your daily calorie target',
             style: GoogleFonts.outfit(
-              color: Colors.white,
+              color: AppColors.heroTextPrimary,
               fontSize: 20,
               fontWeight: FontWeight.w800,
               height: 1.2,
@@ -263,7 +263,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
             onPressed: _handleTap,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.textPrimary,
+              foregroundColor: AppColors.heroTextPrimary,
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               shape: RoundedRectangleBorder(
@@ -323,7 +323,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
                         Text(
                           _formatWhole(consumed),
                           style: GoogleFonts.outfit(
-                            color: Colors.white,
+                            color: AppColors.heroTextPrimary,
                             fontSize: 23,
                             fontWeight: FontWeight.w800,
                             height: 1.05,
@@ -387,7 +387,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
             ),
           ],
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 20),
           child: Divider(height: 1, color: AppColors.heroDivider),
         ),
@@ -517,7 +517,7 @@ class _MacroProgress extends StatelessWidget {
               '${consumed.round()} / $targetLabel${targetLabel == '—' ? '' : 'g'}',
               maxLines: 1,
               style: GoogleFonts.outfit(
-                color: Colors.white,
+                color: AppColors.heroTextPrimary,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
               ),

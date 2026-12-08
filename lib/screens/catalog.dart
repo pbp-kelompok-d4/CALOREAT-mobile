@@ -69,6 +69,7 @@ class _CatalogPageState extends State<CatalogPage> {
     if (reset) {
       setState(() {
         _isLoading = true;
+        _isLoadingMore = false;
         _errorMessage = null;
         _currentPage = 1;
       });
@@ -193,7 +194,7 @@ class _CatalogPageState extends State<CatalogPage> {
                   ),
                   Text(
                     food.nama,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary,
@@ -203,7 +204,7 @@ class _CatalogPageState extends State<CatalogPage> {
                     const SizedBox(height: 4),
                     Text(
                       food.merek,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
@@ -280,9 +281,12 @@ class _CatalogPageState extends State<CatalogPage> {
                             (m) => Chip(
                               label: Text(
                                 m,
-                                style: const TextStyle(fontSize: 12),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.successDark,
+                                ),
                               ),
-                              backgroundColor: const Color(0xFFE6F0DC),
+                              backgroundColor: AppColors.successSoft,
                             ),
                           )
                           .toList(),
@@ -303,7 +307,7 @@ class _CatalogPageState extends State<CatalogPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+          Text(label, style: TextStyle(color: AppColors.textSecondary)),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),
@@ -390,6 +394,7 @@ class _CatalogPageState extends State<CatalogPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final double cardExtent =
         300.0 + (textScale > 1.0 ? (textScale - 1.0) * 140.0 : 0.0);
@@ -400,6 +405,7 @@ class _CatalogPageState extends State<CatalogPage> {
       body: RefreshIndicator(
         onRefresh: () => _fetchFoods(reset: true),
         child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
@@ -407,7 +413,7 @@ class _CatalogPageState extends State<CatalogPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Food Catalog',
                       style: TextStyle(
                         fontSize: 26,
@@ -416,7 +422,7 @@ class _CatalogPageState extends State<CatalogPage> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Search nutrition per 100 g across Indonesian & global foods.',
                       style: TextStyle(
                         fontSize: 13,
@@ -481,11 +487,18 @@ class _CatalogPageState extends State<CatalogPage> {
                             label: Text(category),
                             selected: isSelected,
                             onSelected: (_) => _onCategorySelected(category),
-                            selectedColor: AppColors.textPrimary,
+                            selectedColor: AppColors.darkMode
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
+                            checkmarkColor: AppColors.darkMode
+                                ? const Color(0xFF161511)
+                                : Colors.white,
                             backgroundColor: AppColors.surface,
                             labelStyle: TextStyle(
                               color: isSelected
-                                  ? Colors.white
+                                  ? AppColors.darkMode
+                                        ? const Color(0xFF161511)
+                                        : Colors.white
                                   : AppColors.textPrimary,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
@@ -493,7 +506,9 @@ class _CatalogPageState extends State<CatalogPage> {
                             shape: StadiumBorder(
                               side: BorderSide(
                                 color: isSelected
-                                    ? AppColors.textPrimary
+                                    ? AppColors.darkMode
+                                          ? AppColors.primary
+                                          : AppColors.textPrimary
                                     : AppColors.border,
                               ),
                             ),
@@ -511,7 +526,7 @@ class _CatalogPageState extends State<CatalogPage> {
                                     _searchController.text.isEmpty
                                 ? 'Showing ${_foods.length} of $_totalResults foods'
                                 : '${_foods.length} results for "$_activeQuery"',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textPrimary,
@@ -519,7 +534,7 @@ class _CatalogPageState extends State<CatalogPage> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Open Food Facts',
                           style: TextStyle(
                             fontSize: 11,
@@ -605,7 +620,7 @@ class _CatalogPageState extends State<CatalogPage> {
                             style: OutlinedButton.styleFrom(
                               backgroundColor: AppColors.surface,
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              side: const BorderSide(color: AppColors.border),
+                              side: BorderSide(color: AppColors.border),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -618,7 +633,7 @@ class _CatalogPageState extends State<CatalogPage> {
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Text(
+                                : Text(
                                     'Show more foods',
                                     style: TextStyle(
                                       color: AppColors.textPrimary,
@@ -630,7 +645,7 @@ class _CatalogPageState extends State<CatalogPage> {
                       const SizedBox(height: 8),
                       Text(
                         'Showing ${_foods.length} of $_totalResults results',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                         ),
@@ -643,7 +658,7 @@ class _CatalogPageState extends State<CatalogPage> {
           ],
         ),
       ),
-      bottomNavigationBar: const BottomNavBar(currentIndex: 1),
+      bottomNavigationBar: BottomNavBar(currentIndex: 1),
     );
   }
 
@@ -681,6 +696,8 @@ class _CatalogPageState extends State<CatalogPage> {
                       ? Image.network(
                           food.gambar!,
                           fit: BoxFit.contain,
+                          cacheWidth: 512,
+                          cacheHeight: 192,
                           errorBuilder: (_, _, _) => Center(
                             child: Text(
                               initial,
@@ -715,7 +732,7 @@ class _CatalogPageState extends State<CatalogPage> {
                       food.nama,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                         height: 1.2,
@@ -728,7 +745,7 @@ class _CatalogPageState extends State<CatalogPage> {
                         food.merek,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           color: AppColors.textSecondary,
                         ),
@@ -740,22 +757,34 @@ class _CatalogPageState extends State<CatalogPage> {
                         _buildMacroBox(
                           label: 'Protein',
                           value: food.protein,
-                          bgColor: const Color(0xFFE3ECDC),
-                          textColor: const Color(0xFF2E5A27),
+                          bgColor: AppColors.darkMode
+                              ? const Color(0xFF263B2B)
+                              : const Color(0xFFE3ECDC),
+                          textColor: AppColors.darkMode
+                              ? const Color(0xFFA5D6A7)
+                              : const Color(0xFF2E5A27),
                         ),
                         const SizedBox(width: 5),
                         _buildMacroBox(
                           label: 'Karbo',
                           value: food.karbo,
-                          bgColor: const Color(0xFFF6E8BC),
-                          textColor: const Color(0xFF7A5600),
+                          bgColor: AppColors.darkMode
+                              ? const Color(0xFF453816)
+                              : const Color(0xFFF6E8BC),
+                          textColor: AppColors.darkMode
+                              ? const Color(0xFFFFD970)
+                              : const Color(0xFF7A5600),
                         ),
                         const SizedBox(width: 5),
                         _buildMacroBox(
                           label: 'Lemak',
                           value: food.lemak,
-                          bgColor: const Color(0xFFF4DFDC),
-                          textColor: const Color(0xFF8C2D25),
+                          bgColor: AppColors.darkMode
+                              ? const Color(0xFF452522)
+                              : const Color(0xFFF4DFDC),
+                          textColor: AppColors.darkMode
+                              ? const Color(0xFFFFA69A)
+                              : const Color(0xFF8C2D25),
                         ),
                       ],
                     ),
@@ -773,13 +802,13 @@ class _CatalogPageState extends State<CatalogPage> {
                                   text: food.kcal != null
                                       ? food.kcal!.toStringAsFixed(0)
                                       : '-',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 13,
                                     color: AppColors.textPrimary,
                                   ),
                                 ),
-                                const TextSpan(
+                                TextSpan(
                                   text: ' kcal',
                                   style: TextStyle(
                                     fontSize: 10,
@@ -806,7 +835,7 @@ class _CatalogPageState extends State<CatalogPage> {
                             borderRadius: BorderRadius.circular(24),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'Lihat makro detail',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

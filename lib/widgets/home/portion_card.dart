@@ -14,7 +14,7 @@ class IsiPiringkuCard extends StatelessWidget {
       color: AppColors.successSoft,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: const BorderSide(color: AppColors.successBorder),
+        side: BorderSide(color: AppColors.successBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -61,11 +61,11 @@ class IsiPiringkuCard extends StatelessWidget {
                     width: 34,
                     height: 34,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.surface,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.chevron_right_rounded,
                       color: AppColors.textPrimary,
                       size: 20,
@@ -74,7 +74,7 @@ class IsiPiringkuCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 14),
-              const Row(
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 6,
                 children: [

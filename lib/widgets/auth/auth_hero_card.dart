@@ -12,8 +12,9 @@ class AuthHeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.textPrimary,
+        color: AppColors.darkMode ? AppColors.surface : AppColors.textPrimary,
         borderRadius: BorderRadius.circular(28),
+        border: AppColors.darkMode ? Border.all(color: AppColors.border) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,17 +28,21 @@ class AuthHeroCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.auto_awesome,
                   size: 14,
-                  color: AppColors.primary,
+                  color: AppColors.darkMode
+                      ? AppColors.primaryDark
+                      : AppColors.primary,
                 ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     badge,
                     style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.primary,
+                      color: AppColors.darkMode
+                          ? AppColors.primaryDark
+                          : AppColors.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -49,7 +54,7 @@ class AuthHeroCard extends StatelessWidget {
           Text(
             'Know your meal,\nown your goal.',
             style: textTheme.titleLarge?.copyWith(
-              color: Colors.white,
+              color: AppColors.darkMode ? AppColors.textPrimary : Colors.white,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.15,

@@ -1,6 +1,8 @@
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/screens/profile.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
+import 'package:caloreat_mobile/widgets/theme_mode_button.dart';
 import 'package:caloreat_mobile/widgets/user_avatar.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,12 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       automaticallyImplyLeading: false,
       toolbarHeight: 80,
+      leadingWidth: 64,
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Transform.scale(scale: 0.72, child: const ThemeModeButton()),
+      ),
+      centerTitle: true,
       title: Transform.translate(
         offset: const Offset(0, 1),
         child: Row(
@@ -28,15 +36,15 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
           children: [
             Image.asset(
               'assets/image/logo_caloreat.png',
-              height: 60,
-              width: 60,
+              height: 48,
+              width: 48,
               fit: BoxFit.contain,
             ),
             const SizedBox(width: 8),
             Text(
               'caloreat',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontSize: 30,
+                fontSize: 26,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -71,12 +79,12 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
                   child: Center(
                     child: auth.isLoggedIn
                         ? UserAvatar(user: auth.user)
-                        : const CircleAvatar(
+                        : CircleAvatar(
                             radius: 20,
                             backgroundColor: Color(0xFFEFB60A),
                             child: Icon(
                               Icons.person,
-                              color: Color(0xFF2A2108),
+                              color: AppColors.primaryDark,
                               size: 24,
                             ),
                           ),

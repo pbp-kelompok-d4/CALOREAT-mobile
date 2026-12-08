@@ -67,11 +67,11 @@ class CommunityReviewsCard extends StatelessWidget {
                   width: 34,
                   height: 34,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.surfaceSubtle,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.chevron_right_rounded,
                     color: AppColors.textPrimary,
                     size: 20,
