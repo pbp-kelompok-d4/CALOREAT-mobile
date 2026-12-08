@@ -1,4 +1,5 @@
 import 'package:caloreat_mobile/services/api_client.dart';
+import 'package:caloreat_mobile/services/calorie_api_client.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,14 @@ class AppColors {
   static const Color successDark = Color(0xFF117A49);
   static const Color protein = Color(0xFFE55B3C);
   static const Color proteinDark = Color(0xFFB33B20);
+  static const Color fat = Color(0xFF3B82F6);
+  static const Color onHeroMuted = Color(0xFF9B9589);
+  static const Color heroTrack = Color(0xFF33302A);
+  static const Color heroDivider = Color(0xFF2B2823);
+  static const Color onTrackBg = Color(0xFF133324);
+  static const Color onTrackText = Color(0xFF34D399);
+  static const Color overGoalBg = Color(0xFF361313);
+  static const Color overGoalText = Color(0xFFF87171);
   static const Color danger = Color(0xFFDC2626);
 }
 
@@ -38,6 +47,7 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider.value(value: apiClient),
+        Provider(create: (_) => CalorieApiClient()),
         ChangeNotifierProvider(create: (_) => AuthState(apiClient)),
       ],
       child: MaterialApp(

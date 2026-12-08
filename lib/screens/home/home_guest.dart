@@ -30,7 +30,7 @@ class MyHomePageGuest extends StatelessWidget {
                     style: GoogleFonts.outfit(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.bold,
-                      fontSize: 40,
+                      fontSize: 36,
                     ),
                   ),
                   const SizedBox(height: 2),

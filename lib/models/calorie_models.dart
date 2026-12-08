@@ -145,6 +145,9 @@ class CalorieSummary {
     this.proteinGrams = 0,
     this.carbsGrams = 0,
     this.fatGrams = 0,
+    this.proteinTargetGrams,
+    this.carbsTargetGrams,
+    this.fatTargetGrams,
   });
 
   final String date;
@@ -155,12 +158,20 @@ class CalorieSummary {
   final double proteinGrams;
   final double carbsGrams;
   final double fatGrams;
+  final double? proteinTargetGrams;
+  final double? carbsTargetGrams;
+  final double? fatTargetGrams;
 
   factory CalorieSummary.fromJson(Map<String, dynamic> json) {
     final macros = json['macros'] as Map<String, dynamic>? ?? const {};
     double consumed(String key) {
       final item = macros[key] as Map<String, dynamic>? ?? const {};
       return _numberOrNull(item['consumed_g']) ?? 0;
+    }
+
+    double? target(String key) {
+      final item = macros[key] as Map<String, dynamic>? ?? const {};
+      return _numberOrNull(item['target_g']);
     }
 
     return CalorieSummary(
@@ -172,6 +183,9 @@ class CalorieSummary {
       proteinGrams: consumed('protein'),
       carbsGrams: consumed('carbs'),
       fatGrams: consumed('fat'),
+      proteinTargetGrams: target('protein'),
+      carbsTargetGrams: target('carbs'),
+      fatTargetGrams: target('fat'),
     );
   }
 }
