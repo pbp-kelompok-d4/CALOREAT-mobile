@@ -130,9 +130,13 @@ class ApiClient {
 
       isReviewsOffline = false;
       if (Hive.isBoxOpen('reviewBox')) {
-        final box = Hive.box<Review>('reviewBox');
-        await box.clear();
-        await box.addAll(reviews);
+        try {
+          final box = Hive.box<Review>('reviewBox');
+          await box.clear();
+          await box.addAll(reviews);
+        } catch (_) {
+          // Ignore local cache write failures when live data succeeded.
+        }
       }
       return reviews;
     } on ApiException {

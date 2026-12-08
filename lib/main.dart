@@ -38,9 +38,18 @@ class AppColors {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Hive.initFlutter();
-  Hive.registerAdapters();
-  await Hive.openBox<Review>('reviewBox');
+  try {
+    await Hive.initFlutter();
+    Hive.registerAdapters();
+    try {
+      await Hive.openBox<Review>('reviewBox');
+    } catch (_) {
+      await Hive.deleteBoxFromDisk('reviewBox');
+      await Hive.openBox<Review>('reviewBox');
+    }
+  } catch (e) {
+    debugPrint('Hive init failed, continuing without offline cache: $e');
+  }
 
   runApp(MyApp(apiClient: ApiClient()));
 }
