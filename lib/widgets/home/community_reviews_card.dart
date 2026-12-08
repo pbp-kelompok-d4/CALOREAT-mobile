@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +28,7 @@ class CommunityReviewsCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () {
+            HapticFeedback.mediumImpact();
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ReviewsPage()),

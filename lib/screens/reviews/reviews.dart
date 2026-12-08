@@ -6,6 +6,7 @@ import 'package:caloreat_mobile/widgets/review/review_card.dart';
 import 'package:caloreat_mobile/widgets/review/review_filter_header.dart';
 import 'package:caloreat_mobile/widgets/review/review_summary_dashboard.dart';
 import 'package:caloreat_mobile/widgets/review/write_review_btn.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -46,6 +47,12 @@ class _ReviewsPageState extends State<ReviewsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            Navigator.maybePop(context);
+          },
+        ),
         title: const Text('Reviews'),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         scrolledUnderElevation: 0,

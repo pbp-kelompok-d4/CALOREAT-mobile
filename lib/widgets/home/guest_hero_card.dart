@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,6 +51,7 @@ class GuestHeroCard extends StatelessWidget {
               Expanded(
                 child: FilledButton(
                   onPressed: () {
+                    HapticFeedback.mediumImpact();
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -74,6 +76,7 @@ class GuestHeroCard extends StatelessWidget {
               ),
               OutlinedButton(
                 onPressed: () {
+                  HapticFeedback.mediumImpact();
                   Navigator.push(
                     context,
                     MaterialPageRoute(

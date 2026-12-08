@@ -1,12 +1,12 @@
 import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/screens/catalog.dart';
-import 'package:caloreat_mobile/screens/home/home_guest.dart';
-import 'package:caloreat_mobile/screens/home/home_user.dart';
+import 'package:caloreat_mobile/screens/home.dart';
 import 'package:caloreat_mobile/screens/portion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -17,6 +17,22 @@ class BottomNavBar extends StatelessWidget {
   /// Tabs that need an account.
   static const Set<int> _guestLockedTabs = {2};
 
+  static void navigateToTab(BuildContext context, Widget destination) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (_, _, _) => destination,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+      ),
+      (_) => false,
+    );
+  }
+
+  static void goHome(BuildContext context) {
+    navigateToTab(context, const HomePage());
+  }
+
   void _handleTap(BuildContext context, int index) {
     if (onTap != null) {
       onTap!(index);
@@ -24,6 +40,8 @@ class BottomNavBar extends StatelessWidget {
     }
 
     if (index == currentIndex) return;
+
+    HapticFeedback.mediumImpact();
 
     final isGuest = !context.read<AuthState>().isLoggedIn;
     if (isGuest && _guestLockedTabs.contains(index)) {
@@ -34,31 +52,20 @@ class BottomNavBar extends StatelessWidget {
       return;
     }
 
-    final Widget homePage = isGuest
-        ? const MyHomePageGuest()
-        : const MyHomePageUser();
-
     final Widget destination = switch (index) {
-      0 => homePage,
+      0 => const HomePage(),
       1 => const CatalogPage(),
       2 => const CaloriePage(),
       3 => const PortionPage(),
-      _ => homePage,
+      _ => const HomePage(),
     };
 
-    Navigator.pushReplacement(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (_, _, _) => destination,
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-      ),
-    );
+    navigateToTab(context, destination);
   }
 
   @override
   Widget build(BuildContext context) {
-    return BottomNavigationBar(
+    final navBar = BottomNavigationBar(
       type: BottomNavigationBarType.fixed,
       currentIndex: currentIndex,
       onTap: (index) => _handleTap(context, index),
@@ -84,6 +91,19 @@ class BottomNavBar extends StatelessWidget {
           label: 'Portion',
         ),
       ],
+    );
+
+    if (currentIndex == 0 || onTap != null) {
+      return navBar;
+    }
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        goHome(context);
+      },
+      child: navBar,
     );
   }
 }

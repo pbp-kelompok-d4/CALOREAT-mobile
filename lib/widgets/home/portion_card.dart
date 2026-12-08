@@ -1,5 +1,7 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/portion.dart';
+import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,10 +19,8 @@ class IsiPiringkuCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const PortionPage()),
-          );
+          HapticFeedback.mediumImpact();
+          BottomNavBar.navigateToTab(context, const PortionPage());
         },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 16, 16),

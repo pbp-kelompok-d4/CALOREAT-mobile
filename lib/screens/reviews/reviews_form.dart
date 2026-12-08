@@ -4,6 +4,7 @@ import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/review/star_rating_picker.dart';
 import 'package:caloreat_mobile/widgets/snack_bar.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -90,6 +91,14 @@ class _ReviewsFormState extends State<ReviewsForm> {
       canPop: !_isSubmitting,
       child: Scaffold(
         appBar: AppBar(
+          leading: BackButton(
+            onPressed: _isSubmitting
+                ? null
+                : () {
+                    HapticFeedback.mediumImpact();
+                    Navigator.maybePop(context);
+                  },
+          ),
           title: const Text('Add New Reviews'),
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           scrolledUnderElevation: 0,
@@ -215,6 +224,7 @@ class _ReviewsFormState extends State<ReviewsForm> {
                         onPressed: _isSubmitting
                             ? null
                             : () {
+                                HapticFeedback.mediumImpact();
                                 Navigator.pop(context);
                               },
                         child: const Text(

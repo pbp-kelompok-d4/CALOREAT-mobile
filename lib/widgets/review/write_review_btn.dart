@@ -2,6 +2,7 @@ import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews_form.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -20,6 +21,7 @@ class WriteReviewBtn extends StatelessWidget {
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
       onPressed: () async {
+        HapticFeedback.mediumImpact();
         final effectiveToken = (token != null && token!.isNotEmpty)
             ? token
             : context.read<AuthState>().token;
