@@ -27,6 +27,7 @@ class _CaloriePageState extends State<CaloriePage> {
   late Future<_CalorieSnapshot> _snapshotFuture;
   late bool _pendingInitialEntry;
   bool _saveOutcomeUncertain = false;
+  String? _saveOutcomeUncertainDate;
 
   String get _dateKey => _dateOnly(_selectedDate);
 
@@ -57,7 +58,8 @@ class _CaloriePageState extends State<CaloriePage> {
     }, onError: (_) {});
   }
 
-  Future<_CalorieSnapshot> _loadSnapshot() async {
+  Future<_CalorieSnapshot> _loadSnapshot({String? date}) async {
+    final snapshotDate = date ?? _dateKey;
     final token = context.read<AuthState>().token;
     if (token == null || token.isEmpty) {
       throw const CalorieApiException(
@@ -67,9 +69,9 @@ class _CaloriePageState extends State<CaloriePage> {
     }
     final results = await Future.wait<Object>([
       _api.getProfile(token),
-      _api.getSummary(token, _dateKey),
-      _api.getEntries(token, _dateKey),
-      _api.getWeekSummary(token, _dateKey),
+      _api.getSummary(token, snapshotDate),
+      _api.getEntries(token, snapshotDate),
+      _api.getWeekSummary(token, snapshotDate),
     ]);
     return _CalorieSnapshot(
       profile: results[0] as CalorieProfile,
@@ -130,29 +132,14 @@ class _CaloriePageState extends State<CaloriePage> {
 
   Future<void> _addEntry({String? meal, bool focusBarcode = false}) async {
     if (_saveOutcomeUncertain) {
-      final future = _loadSnapshot();
-      setState(() => _snapshotFuture = future);
-      try {
-        await future;
-        if (!mounted) return;
-        _saveOutcomeUncertain = false;
-        _message(
-          'Tracker refreshed. Check the meal list before trying that entry again.',
-        );
-      } catch (_) {
-        if (mounted) {
-          _message(
-            'Could not confirm the previous save. Refresh and check first.',
-          );
-        }
-        return;
-      }
+      await _reconcileUncertainSave();
       return;
     }
+    final submittedDate = _dateKey;
     final values = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => _EntryEditorDialog(
-        date: _dateKey,
+        date: submittedDate,
         initialMeal: meal,
         focusBarcode: focusBarcode,
       ),
@@ -168,22 +155,8 @@ class _CaloriePageState extends State<CaloriePage> {
     } catch (error) {
       if (!mounted) return;
       _saveOutcomeUncertain = true;
-      final future = _loadSnapshot();
-      setState(() => _snapshotFuture = future);
-      try {
-        await future;
-        if (!mounted) return;
-        _saveOutcomeUncertain = false;
-        _message(
-          'Save response failed. Tracker refreshed; check the meal list before retrying.',
-        );
-      } catch (_) {
-        if (mounted) {
-          _message(
-            'Save status is unknown. Refresh and check before retrying.',
-          );
-        }
-      }
+      _saveOutcomeUncertainDate = submittedDate;
+      await _reconcileUncertainSave();
     }
   }
 
@@ -242,6 +215,32 @@ class _CaloriePageState extends State<CaloriePage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
+  Future<void> _reconcileUncertainSave() async {
+    final date = _saveOutcomeUncertainDate ?? _dateKey;
+    final future = _loadSnapshot(date: date);
+    setState(() {
+      _selectedDate = _dateOnlyValue(DateTime.parse(date));
+      _snapshotFuture = future;
+    });
+    try {
+      await future;
+      if (!mounted) return;
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || _dateKey != date) return;
+      setState(() {
+        _saveOutcomeUncertain = false;
+        _saveOutcomeUncertainDate = null;
+      });
+      _message(
+        'Tracker refreshed for $date. Check the meal list before retrying.',
+      );
+    } catch (_) {
+      if (mounted) {
+        _message('Save status is unknown. Refresh and check before retrying.');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final token = context.watch<AuthState>().token;
@@ -251,6 +250,7 @@ class _CaloriePageState extends State<CaloriePage> {
       body: token == null
           ? _SignInRequired()
           : FutureBuilder<_CalorieSnapshot>(
+              key: ValueKey(_dateKey),
               future: _snapshotFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&

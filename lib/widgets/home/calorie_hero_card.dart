@@ -85,6 +85,7 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
   }
 
   void _scheduleDayRollover() {
+    _dayRolloverTimer?.cancel();
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     _dayRolloverTimer = Timer(tomorrow.difference(now), () {
@@ -96,8 +97,10 @@ class _CalorieHeroCardState extends State<CalorieHeroCard>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _loadedDate != _todayIso()) {
-      _reload();
+    if (state == AppLifecycleState.resumed) {
+      final dateChanged = _loadedDate != _todayIso();
+      _scheduleDayRollover();
+      if (dateChanged) _reload();
     }
   }
 

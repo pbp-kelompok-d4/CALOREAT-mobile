@@ -84,6 +84,7 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
   }
 
   void _scheduleDayRollover() {
+    _dayRolloverTimer?.cancel();
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1);
     _dayRolloverTimer = Timer(tomorrow.difference(now), () {
@@ -106,8 +107,10 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final date = _dateKey(_today);
-    if (state == AppLifecycleState.resumed && date != _loadedDate) {
-      _reload();
+    if (state == AppLifecycleState.resumed) {
+      final dateChanged = date != _loadedDate;
+      _scheduleDayRollover();
+      if (dateChanged) _reload();
     }
   }
 
@@ -130,6 +133,45 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
       key: ValueKey('$_loadedToken|$_loadedDate'),
       future: _weekFuture,
       builder: (context, snapshot) {
+        final dateLabel = _formattedDate(date);
+        if (snapshot.hasError) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  '$dateLabel · Could not load streak',
+                  style: GoogleFonts.outfit(
+                    color: const Color(0xFF756B54),
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              TextButton(onPressed: _reload, child: const Text('Retry')),
+            ],
+          );
+        }
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$dateLabel · Loading streak',
+                style: GoogleFonts.outfit(
+                  color: const Color(0xFF756B54),
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const SizedBox(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ],
+          );
+        }
         final count = snapshot.data == null
             ? null
             : _activeStreak(snapshot.data!);
@@ -138,11 +180,35 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
             : count == 0
             ? 'Start your streak today'
             : 'Day ${count == 7 ? '7+' : count} streak active';
+        final label = streakLabel == null
+            ? dateLabel
+            : '$dateLabel · $streakLabel';
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  style: GoogleFonts.outfit(
+                    color: const Color(0xFF756B54),
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const SizedBox(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ],
+          );
+        }
 
         return Text(
-          streakLabel == null
-              ? _formattedDate(date)
-              : '${_formattedDate(date)} · $streakLabel',
+          label,
           style: GoogleFonts.outfit(
             color: const Color(0xFF756B54),
             fontSize: 13,
