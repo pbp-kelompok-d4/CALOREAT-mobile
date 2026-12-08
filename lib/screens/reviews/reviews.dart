@@ -52,6 +52,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(
@@ -65,7 +66,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
           FutureBuilder(
             future: _reviewFuture,
             builder: (context, _) => context.read<ApiClient>().isReviewsOffline
-                ? const Padding(
+                ? Padding(
                     padding: EdgeInsets.only(right: 24),
                     child: Icon(
                       Icons.cloud_off_rounded,
@@ -199,7 +200,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.cloud_off_outlined,
                               size: 40,
                               color: AppColors.textSecondary,

@@ -87,6 +87,7 @@ class _ReviewsFormState extends State<ReviewsForm> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     return PopScope(
       canPop: !_isSubmitting,
       child: Scaffold(
@@ -189,21 +190,30 @@ class _ReviewsFormState extends State<ReviewsForm> {
                             }
                             return Theme.of(context).colorScheme.primary;
                           }),
+                          foregroundColor: WidgetStatePropertyAll(
+                            AppColors.darkMode
+                                ? const Color(0xFF211F1A)
+                                : AppColors.textPrimary,
+                          ),
                         ),
                         onPressed: _isSubmitting ? null : _submit,
                         child: _isSubmitting
-                            ? const SizedBox(
+                            ? SizedBox(
                                 height: 20,
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.darkMode
+                                      ? const Color(0xFF211F1A)
+                                      : AppColors.textPrimary,
                                 ),
                               )
-                            : const Text(
+                            : Text(
                                 'Submit Review',
                                 style: TextStyle(
-                                  color: AppColors.textPrimary,
+                                  color: AppColors.darkMode
+                                      ? const Color(0xFF211F1A)
+                                      : AppColors.textPrimary,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -216,9 +226,14 @@ class _ReviewsFormState extends State<ReviewsForm> {
                             states,
                           ) {
                             if (states.contains(WidgetState.disabled)) {
-                              return AppColors.danger.withValues(alpha: 0.5);
+                              final color = AppColors.darkMode
+                                  ? const Color(0xFFB64040)
+                                  : AppColors.danger;
+                              return color.withValues(alpha: 0.5);
                             }
-                            return AppColors.danger;
+                            return AppColors.darkMode
+                                ? const Color(0xFFB64040)
+                                : AppColors.danger;
                           }),
                         ),
                         onPressed: _isSubmitting

@@ -27,7 +27,9 @@ class StarRatingPicker extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEA),
+        color: AppColors.darkMode
+            ? AppColors.surfaceSubtle
+            : const Color(0xFFFFFBEA),
         border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(16),
       ),
@@ -46,7 +48,9 @@ class StarRatingPicker extends StatelessWidget {
                       ? Icons.star_rounded
                       : Icons.star_outline_rounded,
                   size: 32,
-                  color: AppColors.primary,
+                  color: AppColors.darkMode
+                      ? AppColors.primaryDark
+                      : AppColors.primary,
                 ),
               ),
             ),

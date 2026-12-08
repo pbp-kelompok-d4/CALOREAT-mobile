@@ -1,6 +1,8 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:caloreat_mobile/widgets/theme_mode_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -13,12 +15,14 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => Stack(
             children: [
+              const Positioned(top: 8, left: 8, child: ThemeModeButton()),
               Positioned(
                 left: 0,
                 right: 0,

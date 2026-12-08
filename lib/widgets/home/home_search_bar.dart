@@ -79,7 +79,7 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
             color: AppColors.textSecondary,
             fontSize: 15,
           ),
-          prefixIcon: const Padding(
+          prefixIcon: Padding(
             padding: EdgeInsets.only(left: 16, right: 10),
             child: Icon(
               Icons.search_rounded,

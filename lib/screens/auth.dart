@@ -5,6 +5,7 @@ import 'package:caloreat_mobile/widgets/auth/auth_mode_toggle.dart';
 import 'package:caloreat_mobile/widgets/auth/login_form.dart';
 import 'package:caloreat_mobile/widgets/auth/signup_form.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key, this.initialIsLogin = true});
@@ -41,6 +42,7 @@ class _AuthPageState extends State<AuthPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(

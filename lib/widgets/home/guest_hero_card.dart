@@ -13,8 +13,11 @@ class GuestHeroCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.textPrimary,
+        color: AppColors.darkMode ? AppColors.surface : AppColors.textPrimary,
         borderRadius: BorderRadius.circular(24),
+        border: AppColors.darkMode
+            ? Border.all(color: AppColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x1F000000),
@@ -29,7 +32,7 @@ class GuestHeroCard extends StatelessWidget {
           Text(
             'Unlock your daily calorie target',
             style: GoogleFonts.outfit(
-              color: Colors.white,
+              color: AppColors.darkMode ? AppColors.textPrimary : Colors.white,
               fontSize: 22,
               fontWeight: FontWeight.w800,
               height: 1.2,
@@ -39,7 +42,9 @@ class GuestHeroCard extends StatelessWidget {
           Text(
             'Sign in to track daily kcal, carbs, protein & fat, log meals, and keep your streak going.',
             style: GoogleFonts.outfit(
-              color: const Color(0xFF9B9589),
+              color: AppColors.darkMode
+                  ? AppColors.textSecondary
+                  : const Color(0xFF9B9589),
               fontSize: 14,
               height: 1.4,
             ),
@@ -61,7 +66,9 @@ class GuestHeroCard extends StatelessWidget {
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.textPrimary,
+                    foregroundColor: AppColors.darkMode
+                        ? const Color(0xFF211F1A)
+                        : AppColors.textPrimary,
                     minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -85,9 +92,17 @@ class GuestHeroCard extends StatelessWidget {
                   );
                 },
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: const Color(0x14FFFFFF),
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0x38FFFFFF)),
+                  backgroundColor: AppColors.darkMode
+                      ? AppColors.surfaceSubtle
+                      : const Color(0x14FFFFFF),
+                  foregroundColor: AppColors.darkMode
+                      ? AppColors.textPrimary
+                      : Colors.white,
+                  side: BorderSide(
+                    color: AppColors.darkMode
+                        ? AppColors.border
+                        : const Color(0x38FFFFFF),
+                  ),
                   minimumSize: const Size(0, 52),
                   padding: const EdgeInsets.symmetric(horizontal: 22),
                   shape: RoundedRectangleBorder(

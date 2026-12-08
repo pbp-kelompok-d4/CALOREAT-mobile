@@ -176,7 +176,7 @@ class _TodayMealsCardState extends State<TodayMealsCard>
                   formatKcal: _formatKcal,
                 ),
                 if (index < _meals.length - 1)
-                  const Divider(height: 1, color: AppColors.border),
+                  Divider(height: 1, color: AppColors.border),
               ],
             ],
           ),
@@ -199,9 +199,8 @@ class _HomeMealRow extends StatelessWidget {
   final VoidCallback onAdd;
   final String Function(double) formatKcal;
 
-  String _formatGrams(double value) => value % 1 == 0
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1);
+  String _formatGrams(double value) =>
+      value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
 
   @override
   Widget build(BuildContext context) {

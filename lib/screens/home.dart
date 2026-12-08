@@ -18,6 +18,7 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     final auth = context.watch<AuthState>();
     final isLoggedIn = auth.isLoggedIn;
     final name = auth.user?.name.trim() ?? '';
@@ -26,7 +27,7 @@ class HomePage extends StatelessWidget {
         : 'Welcome to Caloreat';
 
     return Scaffold(
-      appBar: const AppBars(),
+      appBar: AppBars(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -47,7 +48,7 @@ class HomePage extends StatelessWidget {
                   ),
                   if (isLoggedIn) ...[
                     const SizedBox(height: 2),
-                    const HomeDateStreakLine(),
+                    HomeDateStreakLine(),
                   ] else ...[
                     const SizedBox(height: 2),
                     Text(
@@ -63,22 +64,19 @@ class HomePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            if (isLoggedIn) const CalorieHeroCard() else const GuestHeroCard(),
+            if (isLoggedIn) CalorieHeroCard() else const GuestHeroCard(),
             const SizedBox(height: 24),
-            const HomeSearchBar(),
+            HomeSearchBar(),
             const SizedBox(height: 15),
-            if (isLoggedIn) ...[
-              const TodayMealsCard(),
-              const SizedBox(height: 15),
-            ],
-            const IsiPiringkuCard(),
+            if (isLoggedIn) ...[TodayMealsCard(), const SizedBox(height: 15)],
+            IsiPiringkuCard(),
             const SizedBox(height: 15),
-            const CommunityReviewsCard(),
+            CommunityReviewsCard(),
             const SizedBox(height: 15),
           ],
         ),
       ),
-      bottomNavigationBar: const BottomNavBar(currentIndex: 0),
+      bottomNavigationBar: BottomNavBar(currentIndex: 0),
     );
   }
 }

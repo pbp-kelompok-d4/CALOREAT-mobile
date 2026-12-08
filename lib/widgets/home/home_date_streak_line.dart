@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/calorie_models.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/services/calorie_api_client.dart';
@@ -142,7 +143,7 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
                 child: Text(
                   '$dateLabel · Could not load streak',
                   style: GoogleFonts.outfit(
-                    color: const Color(0xFF756B54),
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -160,7 +161,7 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
                 child: Text(
                   '$dateLabel · Loading streak',
                   style: GoogleFonts.outfit(
-                    color: const Color(0xFF756B54),
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -194,7 +195,7 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
                 child: Text(
                   label,
                   style: GoogleFonts.outfit(
-                    color: const Color(0xFF756B54),
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -212,7 +213,7 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
         return Text(
           label,
           style: GoogleFonts.outfit(
-            color: const Color(0xFF756B54),
+            color: AppColors.textSecondary,
             fontSize: 13,
           ),
         );

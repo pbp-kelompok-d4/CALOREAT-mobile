@@ -265,10 +265,11 @@ class _CaloriePageState extends State<CaloriePage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     final token = context.watch<AuthState>().token;
     return Scaffold(
-      appBar: const AppBars(),
-      bottomNavigationBar: const BottomNavBar(currentIndex: 2),
+      appBar: AppBars(),
+      bottomNavigationBar: BottomNavBar(currentIndex: 2),
       body: token == null
           ? _SignInRequired()
           : FutureBuilder<_CalorieSnapshot>(
@@ -469,8 +470,10 @@ class _DateBadge extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Text(
             _formatEnglishDate(date),
-            style: const TextStyle(
-              color: Color(0xFF8C6500),
+            style: TextStyle(
+              color: AppColors.darkMode
+                  ? AppColors.primaryDark
+                  : const Color(0xFF8C6500),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -563,6 +566,12 @@ class _WeekDateItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selectedPrimaryColor = AppColors.darkMode
+        ? const Color(0xFF161511)
+        : Colors.white;
+    final selectedSecondaryColor = AppColors.darkMode
+        ? const Color(0xFF66551F)
+        : Colors.white70;
     final markerColor = selected
         ? AppColors.primary
         : dayTotal == null || dayTotal!.kcal == 0
@@ -586,7 +595,9 @@ class _WeekDateItem extends StatelessWidget {
                 Text(
                   _weekdayLetter(date),
                   style: TextStyle(
-                    color: selected ? Colors.white70 : AppColors.textSecondary,
+                    color: selected
+                        ? selectedSecondaryColor
+                        : AppColors.textSecondary,
                     fontSize: 10,
                   ),
                 ),
@@ -594,7 +605,9 @@ class _WeekDateItem extends StatelessWidget {
                 Text(
                   '${date.day}',
                   style: TextStyle(
-                    color: selected ? Colors.white : AppColors.textPrimary,
+                    color: selected
+                        ? selectedPrimaryColor
+                        : AppColors.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -686,7 +699,7 @@ class _DailySummaryCard extends StatelessWidget {
                         ),
                         Text(
                           goal == null ? 'kcal' : 'of ${_formatNumber(goal)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10,
                           ),
@@ -762,10 +775,7 @@ class _MacroProgressRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
               ),
             ),
             Text(
@@ -818,7 +828,9 @@ class _NutritionNeedsCard extends StatelessWidget {
                 label: Text(profile.complete ? 'Recalculate' : 'Set up'),
                 style: TextButton.styleFrom(
                   backgroundColor: AppColors.primarySoft,
-                  foregroundColor: const Color(0xFF8C6500),
+                  foregroundColor: AppColors.darkMode
+                      ? AppColors.primaryDark
+                      : const Color(0xFF8C6500),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 10,
@@ -865,7 +877,11 @@ class _NeedValue extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: highlighted ? const Color(0xFFFFFCF3) : AppColors.surfaceSubtle,
+        color: highlighted
+            ? AppColors.darkMode
+                  ? AppColors.primarySoft
+                  : const Color(0xFFFFFCF3)
+            : AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: highlighted ? AppColors.primary : AppColors.border,
@@ -878,8 +894,10 @@ class _NeedValue extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: highlighted && AppColors.darkMode
+                  ? AppColors.primaryDark
+                  : AppColors.textSecondary,
               fontSize: 10,
             ),
           ),
@@ -888,10 +906,16 @@ class _NeedValue extends StatelessWidget {
             value == null ? '—' : _formatNumber(value!.toDouble()),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: highlighted && AppColors.darkMode
+                  ? AppColors.primaryDark
+                  : AppColors.textPrimary,
+            ),
           ),
           const SizedBox(height: 3),
-          const Text(
+          Text(
             'kcal / day',
             maxLines: 1,
             style: TextStyle(color: AppColors.textSecondary, fontSize: 9),
@@ -1014,7 +1038,7 @@ class _WeeklyCard extends StatelessWidget {
               if (goalKcal != null && over > 0)
                 Text(
                   'Day +${_formatNumber(over)} over',
-                  style: const TextStyle(color: AppColors.danger, fontSize: 11),
+                  style: TextStyle(color: AppColors.danger, fontSize: 11),
                 )
               else if (goalKcal != null && selectedTotal != null)
                 const Text(
@@ -1085,7 +1109,7 @@ class _WeekBar extends StatelessWidget {
           if (goalKcal != null && day.kcal > goalKcal!)
             Text(
               '+${_formatNumber(day.kcal - goalKcal!)}',
-              style: const TextStyle(color: AppColors.danger, fontSize: 9),
+              style: TextStyle(color: AppColors.danger, fontSize: 9),
             )
           else
             const SizedBox(height: 11),
@@ -1103,10 +1127,7 @@ class _WeekBar extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             _weekdayLetter(DateTime.tryParse(day.date) ?? DateTime.now()),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
           ),
         ],
       ),
@@ -1146,8 +1167,8 @@ class _MealsCard extends StatelessWidget {
             ),
             Text(
               '${_formatNumber(totalKcal)} kcal',
-              style: const TextStyle(
-                color: Color(0xFF946900),
+              style: TextStyle(
+                color: AppColors.primaryDark,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -1185,7 +1206,7 @@ class _MealsCard extends StatelessWidget {
             onDeleteEntry: onDeleteEntry,
           ),
           if (index < meals.length - 1)
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: AppColors.border),
         ],
       ],
     ),
@@ -1239,7 +1260,7 @@ class _MealRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     if (entries.isEmpty)
-                      const Text(
+                      Text(
                         'Nothing logged yet',
                         style: TextStyle(
                           color: AppColors.textSecondary,
@@ -1278,7 +1299,7 @@ class _MealRow extends StatelessWidget {
                       '- ${_formatNumber(entry.grams)}g : ${entry.name}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10,
                       ),
@@ -1288,7 +1309,7 @@ class _MealRow extends StatelessWidget {
                     tooltip: 'Food entry actions',
                     padding: EdgeInsets.zero,
                     iconSize: 17,
-                    color: const Color(0xFFFFFCF6),
+                    color: AppColors.surface,
                     surfaceTintColor: Colors.transparent,
                     elevation: 8,
                     shadowColor: const Color(0x221A170F),
@@ -1299,12 +1320,12 @@ class _MealRow extends StatelessWidget {
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: AppColors.border),
                     ),
                     onSelected: (action) => action == 'edit'
                         ? onEditEntry(entry)
                         : onDeleteEntry(entry),
-                    itemBuilder: (_) => const [
+                    itemBuilder: (_) => [
                       PopupMenuItem(
                         value: 'edit',
                         height: 46,
@@ -1313,7 +1334,7 @@ class _MealRow extends StatelessWidget {
                             Icon(
                               Icons.edit_outlined,
                               size: 18,
-                              color: Color(0xFF946900),
+                              color: AppColors.primaryDark,
                             ),
                             SizedBox(width: 12),
                             Text(
@@ -1607,7 +1628,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
           color: AppColors.primarySoft,
           borderRadius: BorderRadius.circular(11),
         ),
-        child: Icon(icon, color: const Color(0xFF946900), size: 19),
+        child: Icon(icon, color: AppColors.primaryDark, size: 19),
       ),
       const SizedBox(width: 10),
       Expanded(
@@ -1621,10 +1642,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
             ),
           ],
         ),
@@ -1639,7 +1657,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
     required bool selected,
     required VoidCallback onTap,
   }) => Material(
-    color: selected ? const Color(0xFFFFF6D9) : AppColors.surface,
+    color: selected ? AppColors.primarySoft : AppColors.surface,
     borderRadius: BorderRadius.circular(15),
     child: InkWell(
       borderRadius: BorderRadius.circular(15),
@@ -1658,9 +1676,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
           children: [
             Icon(
               icon,
-              color: selected
-                  ? const Color(0xFF946900)
-                  : AppColors.textSecondary,
+              color: selected ? AppColors.primaryDark : AppColors.textSecondary,
               size: 20,
             ),
             const SizedBox(width: 8),
@@ -1684,7 +1700,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 9,
                         height: 1.15,
@@ -1755,11 +1771,11 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
@@ -1779,7 +1795,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFCF6),
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(26),
           border: Border.all(color: AppColors.border),
           boxShadow: const [
@@ -1803,13 +1819,13 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                       color: AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(15),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.local_fire_department_rounded,
-                      color: Color(0xFF946900),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1839,7 +1855,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: AppColors.border),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -1894,9 +1910,9 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.cake_outlined,
-                                  color: Color(0xFF946900),
+                                  color: AppColors.primaryDark,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 10),
@@ -1905,7 +1921,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
+                                      Text(
                                         'Date of birth',
                                         style: TextStyle(
                                           fontSize: 10,
@@ -1925,7 +1941,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                                     ],
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.calendar_month_outlined,
                                   size: 18,
                                   color: AppColors.textSecondary,
@@ -2038,13 +2054,13 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFEFED),
+                            color: AppColors.dangerSoft,
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.info_outline_rounded,
                                 color: AppColors.danger,
                                 size: 18,
@@ -2053,7 +2069,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                               Expanded(
                                 child: Text(
                                   _error!,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.danger,
                                     fontSize: 12,
                                   ),
@@ -2068,12 +2084,12 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                 ),
               ),
             ),
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: AppColors.border),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'You can change this anytime.',
                       style: TextStyle(
@@ -2228,8 +2244,8 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
       setState(() => _results = results);
       if (results.isEmpty) {
         setState(
-          () => _searchError =
-              'No foods found. Enter the food details manually.',
+          () =>
+              _searchError = 'No foods found. Enter the food details manually.',
         );
       }
     } catch (error) {
@@ -2303,7 +2319,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
           color: AppColors.primarySoft,
           borderRadius: BorderRadius.circular(11),
         ),
-        child: Icon(icon, size: 18, color: const Color(0xFF946900)),
+        child: Icon(icon, size: 18, color: AppColors.primaryDark),
       ),
       const SizedBox(width: 10),
       Expanded(
@@ -2317,10 +2333,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 10,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
             ),
           ],
         ),
@@ -2458,7 +2471,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
             icon: Icons.info_outline_rounded,
             message: _searchError!,
             color: AppColors.danger,
-            background: const Color(0xFFFFEFED),
+            background: AppColors.dangerSoft,
           ),
         ],
         if (_results.isNotEmpty) ...[
@@ -2493,7 +2506,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                             size: 19,
                             color: selected
                                 ? AppColors.success
-                                : const Color(0xFF946900),
+                                : AppColors.primaryDark,
                           ),
                           const SizedBox(width: 9),
                           Expanded(
@@ -2514,7 +2527,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                                   '${food.kcal100g == null ? 'calories unavailable' : '${_formatNumber(food.kcal100g!)} kcal/100 g'}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 10,
                                   ),
@@ -2576,7 +2589,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFCF6),
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(26),
             border: Border.all(color: AppColors.border),
             boxShadow: const [
@@ -2606,7 +2619,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                           editing
                               ? Icons.edit_note_rounded
                               : Icons.restaurant_menu_rounded,
-                          color: const Color(0xFF946900),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(width: 11),
@@ -2615,9 +2628,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              editing
-                                  ? 'Edit food entry'
-                                  : 'Log food',
+                              editing ? 'Edit food entry' : 'Log food',
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
@@ -2628,7 +2639,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                               editing
                                   ? 'Adjust the portion and details.'
                                   : 'Search for food or enter its details.',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 10,
                               ),
@@ -2644,7 +2655,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                     ],
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: AppColors.border),
                 Expanded(
                   child: Form(
                     key: _formKey,
@@ -2757,14 +2768,14 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                               vertical: 11,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF6D9),
+                              color: AppColors.primarySoft,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.local_fire_department_rounded,
-                                  color: Color(0xFF946900),
+                                  color: AppColors.primaryDark,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 9),
@@ -2848,7 +2859,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                               icon: Icons.info_outline_rounded,
                               message: _error!,
                               color: AppColors.danger,
-                              background: const Color(0xFFFFEFED),
+                              background: AppColors.dangerSoft,
                             ),
                           ],
                         ],
@@ -2856,12 +2867,12 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                     ),
                   ),
                 ),
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: AppColors.border),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'You can change this anytime.',
                           style: TextStyle(
@@ -2971,7 +2982,7 @@ InputDecoration _entryInputDecoration({
 }) {
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
-    borderSide: const BorderSide(color: AppColors.border),
+    borderSide: BorderSide(color: AppColors.border),
   );
   return InputDecoration(
     labelText: labelText,

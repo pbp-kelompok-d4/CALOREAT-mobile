@@ -1,3 +1,4 @@
+import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/portion_guide.dart';
 import 'package:caloreat_mobile/config.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
@@ -202,6 +203,7 @@ class _PortionPageState extends State<PortionPage> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     final auth = context.watch<AuthState>();
     final authToken = widget.authToken ?? auth.token;
     final canManageGuides =
@@ -209,119 +211,128 @@ class _PortionPageState extends State<PortionPage> {
         authToken != null;
 
     return Scaffold(
-      appBar: const AppBars(),
+      appBar: AppBars(),
       body: FutureBuilder<PortionGuideResponse>(
         future: _guidesFuture,
         builder: (context, snapshot) {
           final response = snapshot.data;
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                sliver: SliverToBoxAdapter(child: _buildHeader(response)),
-              ),
-              SliverToBoxAdapter(child: _buildMealFilters()),
-              if ((response?.guides.isNotEmpty ?? false) || canManageGuides)
+          return RefreshIndicator(
+            onRefresh: () async {
+              await _refreshGuidesAndWait();
+            },
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: _buildGuideSectionHeader(canManageGuides),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                  sliver: SliverToBoxAdapter(child: _buildHeader(response)),
                 ),
-              if (snapshot.connectionState == ConnectionState.waiting &&
-                  response == null)
-                const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: CircularProgressIndicator(color: Color(0xFFEFB60A)),
-                  ),
-                )
-              else if (snapshot.hasError && response == null)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _buildErrorState(),
-                )
-              else if (response == null || response.guides.isEmpty)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _buildEmptyState(),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-                  sliver: SliverToBoxAdapter(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        const cardGap = 16.0;
-                        const minCardWidth = 380.0;
-                        final columns =
-                            ((constraints.maxWidth + cardGap) /
-                                    (minCardWidth + cardGap))
-                                .floor()
-                                .clamp(1, math.min(4, response.guides.length))
-                                .toInt();
-                        final cardWidth =
-                            (constraints.maxWidth - cardGap * (columns - 1)) /
-                            columns;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (
-                              var rowStart = 0;
-                              rowStart < response.guides.length;
-                              rowStart += columns
-                            ) ...[
-                              if (rowStart > 0) const SizedBox(height: 16),
-                              Builder(
-                                builder: (context) {
-                                  final rowEnd = math
-                                      .min(
-                                        rowStart + columns,
-                                        response.guides.length,
-                                      )
-                                      .toInt();
-                                  return Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      for (
-                                        var index = rowStart;
-                                        index < rowEnd;
-                                        index++
-                                      ) ...[
-                                        SizedBox(
-                                          width: cardWidth,
-                                          child: _GuideCard(
-                                            guide: response.guides[index],
-                                            canManage: canManageGuides,
-                                            onEdit: () => _editGuide(
-                                              response.guides[index],
-                                            ),
-                                            onDelete: () => _deleteGuide(
-                                              response.guides[index],
-                                            ),
-                                            onPersonalize: _openPersonalization,
-                                          ),
-                                        ),
-                                        if (index + 1 < rowEnd)
-                                          const SizedBox(width: cardGap),
-                                      ],
-                                    ],
-                                  );
-                                },
-                              ),
-                            ],
-                          ],
-                        );
-                      },
+                SliverToBoxAdapter(child: _buildMealFilters()),
+                if ((response?.guides.isNotEmpty ?? false) || canManageGuides)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    sliver: SliverToBoxAdapter(
+                      child: _buildGuideSectionHeader(canManageGuides),
                     ),
                   ),
-                ),
-            ],
+                if (snapshot.connectionState == ConnectionState.waiting &&
+                    response == null)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFFEFB60A),
+                      ),
+                    ),
+                  )
+                else if (snapshot.hasError && response == null)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _buildErrorState(),
+                  )
+                else if (response == null || response.guides.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _buildEmptyState(),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                    sliver: SliverToBoxAdapter(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          const cardGap = 16.0;
+                          const minCardWidth = 380.0;
+                          final columns =
+                              ((constraints.maxWidth + cardGap) /
+                                      (minCardWidth + cardGap))
+                                  .floor()
+                                  .clamp(1, math.min(4, response.guides.length))
+                                  .toInt();
+                          final cardWidth =
+                              (constraints.maxWidth - cardGap * (columns - 1)) /
+                              columns;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (
+                                var rowStart = 0;
+                                rowStart < response.guides.length;
+                                rowStart += columns
+                              ) ...[
+                                if (rowStart > 0) const SizedBox(height: 16),
+                                Builder(
+                                  builder: (context) {
+                                    final rowEnd = math
+                                        .min(
+                                          rowStart + columns,
+                                          response.guides.length,
+                                        )
+                                        .toInt();
+                                    return Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        for (
+                                          var index = rowStart;
+                                          index < rowEnd;
+                                          index++
+                                        ) ...[
+                                          SizedBox(
+                                            width: cardWidth,
+                                            child: _GuideCard(
+                                              guide: response.guides[index],
+                                              canManage: canManageGuides,
+                                              onEdit: () => _editGuide(
+                                                response.guides[index],
+                                              ),
+                                              onDelete: () => _deleteGuide(
+                                                response.guides[index],
+                                              ),
+                                              onPersonalize:
+                                                  _openPersonalization,
+                                            ),
+                                          ),
+                                          if (index + 1 < rowEnd)
+                                            const SizedBox(width: cardGap),
+                                        ],
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ],
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),
-      bottomNavigationBar: const BottomNavBar(currentIndex: 3),
+      bottomNavigationBar: BottomNavBar(currentIndex: 3),
     );
   }
 
@@ -331,15 +342,15 @@ class _PortionPageState extends State<PortionPage> {
       children: [
         Text(
           'Portion Guide',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF211F1A),
+            color: AppColors.textPrimary,
           ),
         ),
-        const Text(
+        Text(
           'Explore balanced meal ideas with portions tailored to your goals.',
-          style: TextStyle(color: Color(0xFF756B54), height: 1.4),
+          style: TextStyle(color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: 14),
         _DailyTargetCard(response: response),
@@ -350,11 +361,11 @@ class _PortionPageState extends State<PortionPage> {
   Widget _buildGuideSectionHeader(bool canManageGuides) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
             'Featured guide',
             style: TextStyle(
-              color: Color(0xFF211F1A),
+              color: AppColors.textPrimary,
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -366,7 +377,7 @@ class _PortionPageState extends State<PortionPage> {
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Add guide'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF2A2108),
+              foregroundColor: AppColors.primaryDark,
               side: const BorderSide(color: Color(0xFFD8CFBE)),
               shape: const StadiumBorder(),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -421,13 +432,14 @@ class _PortionPageState extends State<PortionPage> {
       selected: selected,
       onSelected: (_) => _selectMeal(mealType),
       selectedColor: const Color(0xFFEFB60A),
-      backgroundColor: Colors.white,
+      checkmarkColor: const Color(0xFF161511),
+      backgroundColor: AppColors.surface,
       labelStyle: TextStyle(
-        color: selected ? const Color(0xFF2A2108) : const Color(0xFF625A49),
+        color: selected ? const Color(0xFF161511) : AppColors.textPrimary,
         fontWeight: FontWeight.w700,
       ),
       side: BorderSide(
-        color: selected ? const Color(0xFFEFB60A) : const Color(0xFFE8E1D1),
+        color: selected ? const Color(0xFFEFB60A) : AppColors.border,
       ),
       shape: const StadiumBorder(),
     );
@@ -452,9 +464,9 @@ class _PortionPageState extends State<PortionPage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Check your connection and try again.',
-              style: TextStyle(color: Color(0xFF756B54)),
+              style: TextStyle(color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -464,7 +476,7 @@ class _PortionPageState extends State<PortionPage> {
               label: const Text('Try again'),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFEFB60A),
-                foregroundColor: const Color(0xFF2A2108),
+                foregroundColor: AppColors.primaryDark,
               ),
             ),
           ],
@@ -494,9 +506,9 @@ class _PortionPageState extends State<PortionPage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Try another meal filter later.',
-              style: TextStyle(color: Color(0xFF756B54)),
+              style: TextStyle(color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],
@@ -538,9 +550,9 @@ class _DailyTargetCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE8E1D1)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A241C0A),
@@ -554,11 +566,11 @@ class _DailyTargetCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Your daily target',
                   style: TextStyle(
-                    color: Color(0xFF211F1A),
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
                   ),
@@ -569,14 +581,14 @@ class _DailyTargetCard extends StatelessWidget {
                   horizontal: 10,
                   vertical: 5,
                 ),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFF1C2),
-                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: const BorderRadius.all(Radius.circular(20)),
                 ),
                 child: Text(
                   hasProfile ? 'Personalised' : 'Estimated',
-                  style: const TextStyle(
-                    color: Color(0xFF8A6507),
+                  style: TextStyle(
+                    color: AppColors.primaryDark,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                   ),
@@ -591,17 +603,17 @@ class _DailyTargetCard extends StatelessWidget {
             children: [
               Text(
                 goal.toStringAsFixed(0),
-                style: const TextStyle(
-                  color: Color(0xFF211F1A),
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 27,
                   height: 1.1,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 'kcal / day',
-                style: TextStyle(color: Color(0xFF756B54), fontSize: 12),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
             ],
           ),
@@ -630,9 +642,9 @@ class _DailyTargetCard extends StatelessWidget {
             if (i == 0) const SizedBox(height: 7),
           ],
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'Meal splits are suggestions, not strict limits.',
-            style: TextStyle(color: Color(0xFF756B54), fontSize: 10),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
           ),
         ],
       ),
@@ -651,7 +663,7 @@ class _MealTargetTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F2EC),
+        color: AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(13),
       ),
       child: Column(
@@ -667,15 +679,15 @@ class _MealTargetTile extends StatelessWidget {
               const SizedBox(width: 5),
               Text(
                 label,
-                style: const TextStyle(color: Color(0xFF756B54), fontSize: 10),
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 10),
               ),
             ],
           ),
           const SizedBox(height: 3),
           Text(
             '$kcal kcal · $percent%',
-            style: const TextStyle(
-              color: Color(0xFF211F1A),
+            style: TextStyle(
+              color: AppColors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
@@ -715,11 +727,11 @@ class _GuideCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: AppColors.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: Color(0xFFECE5D6)),
+        side: BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -763,13 +775,13 @@ class _GuideCard extends StatelessWidget {
                   top: 9,
                   right: 9,
                   child: Material(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     shape: const CircleBorder(),
                     child: PopupMenuButton<String>(
                       tooltip: 'Manage guide',
                       padding: EdgeInsets.zero,
                       iconSize: 17,
-                      color: const Color(0xFFFFFCF6),
+                      color: AppColors.surface,
                       surfaceTintColor: Colors.transparent,
                       elevation: 8,
                       shadowColor: const Color(0x221A170F),
@@ -780,13 +792,13 @@ class _GuideCard extends StatelessWidget {
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
-                        side: const BorderSide(color: Color(0xFFE6E3DA)),
+                        side: BorderSide(color: AppColors.border),
                       ),
                       onSelected: (action) {
                         if (action == 'edit') onEdit();
                         if (action == 'delete') onDelete();
                       },
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         PopupMenuItem(
                           value: 'edit',
                           height: 46,
@@ -795,7 +807,7 @@ class _GuideCard extends StatelessWidget {
                               Icon(
                                 Icons.edit_outlined,
                                 size: 18,
-                                color: Color(0xFF946900),
+                                color: AppColors.primaryDark,
                               ),
                               SizedBox(width: 12),
                               Text(
@@ -840,7 +852,7 @@ class _GuideCard extends StatelessWidget {
                 Text(
                   guide.title,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: const Color(0xFF2A2108),
+                    color: AppColors.primaryDark,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -848,8 +860,8 @@ class _GuideCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Text(
                     guide.description,
-                    style: const TextStyle(
-                      color: Color(0xFF756B54),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
                       height: 1.4,
                     ),
                   ),
@@ -861,10 +873,10 @@ class _GuideCard extends StatelessWidget {
                   carbohydratesGrams: carbohydratesGrams,
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'SUGGESTED AMOUNTS',
                   style: TextStyle(
-                    color: Color(0xFF756B54),
+                    color: AppColors.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1,
@@ -933,9 +945,9 @@ class _PortionRecommendation extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFEFB),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE8E1D1)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -944,7 +956,7 @@ class _PortionRecommendation extends StatelessWidget {
             height: 36,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: background,
+              color: AppColors.darkMode ? AppColors.surfaceSubtle : background,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, size: 19, color: color),
@@ -956,8 +968,8 @@ class _PortionRecommendation extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Color(0xFF211F1A),
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -968,8 +980,8 @@ class _PortionRecommendation extends StatelessWidget {
                     description,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF756B54),
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
                       fontSize: 10,
                     ),
                   ),
@@ -981,14 +993,14 @@ class _PortionRecommendation extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE8E1D1)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Text(
               grams > 0 ? '~${grams}g' : '—',
-              style: const TextStyle(
-                color: Color(0xFF4A4439),
+              style: TextStyle(
+                color: AppColors.textPrimary,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),
@@ -1015,13 +1027,13 @@ class _ImageBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xE6211F1A) : Colors.white,
+        color: dark ? const Color(0xE6211F1A) : AppColors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: dark ? Colors.white : Color(0xFF211F1A),
+          color: dark ? Colors.white : AppColors.textPrimary,
           fontSize: 10,
           fontWeight: FontWeight.w800,
         ),
@@ -1057,7 +1069,7 @@ class _IsiPiringkuCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F2EC),
+        color: AppColors.surfaceSubtle,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -1075,7 +1087,7 @@ class _IsiPiringkuCard extends StatelessWidget {
                 Text(
                   'Portion guide',
                   style: TextStyle(
-                    color: Color(0xFF211F1A),
+                    color: AppColors.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1086,7 +1098,7 @@ class _IsiPiringkuCard extends StatelessWidget {
                   '${fractions[1]} for protein, and ${fractions[2]} for carbs '
                   'for sustained energy.',
                   style: TextStyle(
-                    color: Color(0xFF756B54),
+                    color: AppColors.textSecondary,
                     fontSize: 13,
                     height: 1.35,
                   ),
@@ -1136,11 +1148,7 @@ class _PlateDiagramPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) / 2 - 4;
     final circle = Rect.fromCircle(center: center, radius: radius);
-    canvas.drawCircle(
-      center,
-      radius + 3,
-      Paint()..color = const Color(0xFFE4E1D8),
-    );
+    canvas.drawCircle(center, radius + 3, Paint()..color = AppColors.border);
     final colors = [
       const Color(0xFF159B62),
       const Color(0xFFE6533A),
@@ -1180,7 +1188,7 @@ class _PlateDiagramPainter extends CustomPainter {
       center,
       radius,
       Paint()
-        ..color = const Color(0xFFE4E1D8)
+        ..color = AppColors.border
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1,
     );
@@ -1211,7 +1219,9 @@ class _PersonalizeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
       decoration: BoxDecoration(
-        color: const Color(0xFF211F1A),
+        color: AppColors.darkMode
+            ? AppColors.surfaceSubtle
+            : AppColors.textPrimary,
         borderRadius: BorderRadius.circular(17),
       ),
       child: Row(
@@ -1249,7 +1259,7 @@ class _PersonalizeCard extends StatelessWidget {
             onPressed: onPressed,
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFF3B600),
-              foregroundColor: const Color(0xFF211F1A),
+              foregroundColor: const Color(0xFF161511),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               minimumSize: Size.zero,
             ),
@@ -1266,15 +1276,16 @@ class _ImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     return Container(
       height: 164,
       width: double.infinity,
-      color: const Color(0xFFFFF1C2),
+      color: AppColors.primarySoft,
       alignment: Alignment.center,
-      child: const Icon(
+      child: Icon(
         Icons.restaurant_menu,
         size: 42,
-        color: Color(0xFFB5943B),
+        color: AppColors.primaryDark,
       ),
     );
   }
@@ -1352,15 +1363,18 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppThemeController>();
     final isEditing = widget.guide != null;
     return AlertDialog(
       title: Text(isEditing ? 'Edit portion guide' : 'Add portion guide'),
-      titleTextStyle: const TextStyle(
-        color: Color(0xFF211F1A),
+      titleTextStyle: TextStyle(
+        color: AppColors.textPrimary,
         fontSize: 22,
         fontWeight: FontWeight.w800,
       ),
-      backgroundColor: const Color(0xFFFBF8F1),
+      backgroundColor: AppColors.darkMode
+          ? AppColors.surface
+          : const Color(0xFFFBF8F1),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       titlePadding: const EdgeInsets.fromLTRB(24, 22, 24, 8),
       contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
@@ -1381,8 +1395,8 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
                     valueListenable: _titleController,
                     builder: (context, value, _) => Text(
                       '${value.text.length}/120',
-                      style: const TextStyle(
-                        color: Color(0xFF756B54),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -1468,13 +1482,14 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
+          style: TextButton.styleFrom(foregroundColor: AppColors.primaryDark),
           child: const Text('Cancel'),
         ),
         FilledButton(
           onPressed: _submit,
           style: FilledButton.styleFrom(
             backgroundColor: const Color(0xFFEFB60A),
-            foregroundColor: const Color(0xFF2A2108),
+            foregroundColor: const Color(0xFF161511),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           ),
           child: Text(isEditing ? 'Save changes' : 'Create guide'),
@@ -1495,9 +1510,11 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.045),
+        color: accent.withValues(alpha: AppColors.darkMode ? 0.14 : 0.045),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withValues(alpha: 0.18)),
+        border: Border.all(
+          color: accent.withValues(alpha: AppColors.darkMode ? 0.35 : 0.18),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1515,8 +1532,8 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: const TextStyle(
-                  color: Color(0xFF211F1A),
+                style: TextStyle(
+                  color: AppColors.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1551,22 +1568,29 @@ class _PortionGuideFormDialogState extends State<_PortionGuideFormDialog> {
     String? hint,
     String? suffix,
   }) {
-    const borderColor = Color(0xFFE4DDCF);
+    final borderColor = AppColors.darkMode
+        ? AppColors.border
+        : const Color(0xFFE4DDCF);
     return InputDecoration(
       labelText: label,
       hintText: hint,
       suffixText: suffix,
+      labelStyle: TextStyle(color: AppColors.textSecondary),
+      hintStyle: TextStyle(color: AppColors.textSecondary),
+      suffixStyle: TextStyle(color: AppColors.textSecondary),
       filled: true,
-      fillColor: const Color(0xFFFAF8F3),
+      fillColor: AppColors.darkMode
+          ? AppColors.surfaceSubtle
+          : const Color(0xFFFAF8F3),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: borderColor),
+        borderSide: BorderSide(color: borderColor),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: borderColor),
+        borderSide: BorderSide(color: borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

@@ -36,7 +36,9 @@ class ReviewStarFilter extends StatelessWidget {
     required int? star,
     required bool isSelected,
   }) {
-    final foregroundColor = isSelected ? Colors.white : AppColors.textPrimary;
+    final foregroundColor = isSelected
+        ? (AppColors.darkMode ? AppColors.background : Colors.white)
+        : AppColors.textPrimary;
     final semanticsLabel = star == null
         ? 'All ratings'
         : '$star ${star == 1 ? 'star' : 'stars'}';
