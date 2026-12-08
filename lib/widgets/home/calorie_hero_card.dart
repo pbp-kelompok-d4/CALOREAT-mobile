@@ -245,94 +245,247 @@ class _CalorieHeroCardState extends State<CalorieHeroCard> {
           );
     final headlineSubtitle = overGoal ? 'kcal over today' : 'kcal left today';
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    return Column(
       children: [
-        Semantics(
-          label:
-              '${_formatWhole(consumed)} of ${_formatWhole(goal)} calories consumed, $percent percent',
-          excludeSemantics: true,
-          child: SizedBox(
-            width: 112,
-            height: 112,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox.expand(
-                  child: CircularProgressIndicator(
-                    value: ratio,
-                    strokeWidth: 11,
-                    strokeCap: StrokeCap.round,
-                    backgroundColor: AppColors.heroTrack,
-                    color: overGoal
-                        ? AppColors.overGoalText
-                        : AppColors.primary,
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Semantics(
+              label:
+                  '${_formatWhole(consumed)} of ${_formatWhole(goal)} calories consumed, $percent percent',
+              excludeSemantics: true,
+              child: SizedBox(
+                width: 132,
+                height: 132,
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Text(
-                      _formatWhole(consumed),
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        height: 1.05,
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: ratio,
+                        strokeWidth: 12,
+                        strokeCap: StrokeCap.round,
+                        backgroundColor: AppColors.heroTrack,
+                        color: overGoal
+                            ? AppColors.overGoalText
+                            : AppColors.primary,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'of ${_formatWhole(goal)}',
-                      style: GoogleFonts.outfit(
-                        color: AppColors.onHeroMuted,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _formatWhole(consumed),
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w800,
+                            height: 1.05,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'of ${_formatWhole(goal)}',
+                          style: GoogleFonts.outfit(
+                            color: AppColors.onHeroMuted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
-        ),
-        const SizedBox(width: 24),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.center,
-                child: Text(
-                  headlineNumber,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    color: overGoal
-                        ? AppColors.overGoalText
-                        : AppColors.primary,
-                    fontSize: 48,
-                    fontWeight: FontWeight.w800,
-                    height: 1.0,
-                    letterSpacing: -1.0,
+            const SizedBox(width: 22),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      headlineNumber,
+                      style: GoogleFonts.outfit(
+                        color: overGoal
+                            ? AppColors.overGoalText
+                            : AppColors.primary,
+                        fontSize: 48,
+                        fontWeight: FontWeight.w800,
+                        height: 1.0,
+                        letterSpacing: -1.0,
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 5),
+                  Text(
+                    headlineSubtitle,
+                    style: GoogleFonts.outfit(
+                      color: AppColors.onHeroMuted,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _GoalStatusBadge(
+                    label: overGoal
+                        ? 'Over goal · $percent%'
+                        : 'On track · $percent%',
+                    overGoal: overGoal,
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                headlineSubtitle,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(
-                  color: AppColors.onHeroMuted,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
+            ),
+          ],
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 20),
+          child: Divider(height: 1, color: AppColors.heroDivider),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: _MacroProgress(
+                label: 'Carbs',
+                consumed: data.carbsGrams,
+                target: data.carbsTargetGrams,
+                color: AppColors.primary,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: _MacroProgress(
+                label: 'Protein',
+                consumed: data.proteinGrams,
+                target: data.proteinTargetGrams,
+                color: AppColors.success,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: _MacroProgress(
+                label: 'Fat',
+                consumed: data.fatGrams,
+                target: data.fatTargetGrams,
+                color: AppColors.fat,
+              ),
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _GoalStatusBadge extends StatelessWidget {
+  const _GoalStatusBadge({required this.label, required this.overGoal});
+
+  final String label;
+  final bool overGoal;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = overGoal
+        ? AppColors.overGoalText
+        : AppColors.onTrackText;
+    final background = overGoal ? AppColors.overGoalBg : AppColors.onTrackBg;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: foreground,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 7),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: foreground,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MacroProgress extends StatelessWidget {
+  const _MacroProgress({
+    required this.label,
+    required this.consumed,
+    required this.target,
+    required this.color,
+  });
+
+  final String label;
+  final double consumed;
+  final double? target;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = target == null || target! <= 0
+        ? 0.0
+        : (consumed / target!).clamp(0.0, 1.0);
+    final targetLabel = target == null || target! <= 0
+        ? '—'
+        : target!.round().toString();
+
+    return Semantics(
+      label: '$label ${consumed.round()} of $targetLabel grams',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.outfit(
+              color: AppColors.onHeroMuted,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '${consumed.round()} / $targetLabel${targetLabel == '—' ? '' : 'g'}',
+              maxLines: 1,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 7),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 6,
+              backgroundColor: AppColors.heroTrack,
+              color: color,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
