@@ -199,13 +199,16 @@ class _HomeMealRow extends StatelessWidget {
   final VoidCallback onAdd;
   final String Function(double) formatKcal;
 
+  String _formatGrams(double value) => value % 1 == 0
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1);
+
   @override
   Widget build(BuildContext context) {
     final totalKcal = entries.fold<double>(
       0,
       (total, entry) => total + entry.kcal,
     );
-    final foods = entries.map((entry) => entry.name).join(', ');
     final iconColor = switch (meal.$1) {
       'breakfast' => const Color(0xFFAA7A00),
       'lunch' => const Color(0xFFE6533A),
@@ -239,15 +242,25 @@ class _HomeMealRow extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
-                  foods.isEmpty ? 'Nothing logged yet' : foods,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
+                if (entries.isEmpty)
+                  Text(
+                    'Nothing logged yet',
+                    style: GoogleFonts.outfit(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  )
+                else
+                  for (final entry in entries)
+                    Text(
+                      '- ${_formatGrams(entry.grams)}g : ${entry.name}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
               ],
             ),
           ),
