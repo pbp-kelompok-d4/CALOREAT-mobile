@@ -1,6 +1,5 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/home.dart';
-import 'package:caloreat_mobile/widgets/auth/auth_brand_header.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_hero_card.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_mode_toggle.dart';
 import 'package:caloreat_mobile/widgets/auth/login_form.dart';
@@ -54,8 +53,6 @@ class _AuthPageState extends State<AuthPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const AuthBrandHeader(),
-                  const SizedBox(height: 20),
                   AuthHeroCard(
                     badge: _isLogin
                         ? '4,690+ ID & global foods'
