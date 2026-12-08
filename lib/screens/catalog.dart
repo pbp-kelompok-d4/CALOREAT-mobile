@@ -154,6 +154,11 @@ class _CatalogPageState extends State<CatalogPage> {
         : '${value.toStringAsFixed(1)}g';
   }
 
+  String _formatMacroBoxValue(double? value) {
+    if (value == null) return '-';
+    return value % 1 == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
+  }
+
   void _showMacroDetail(CatalogFood food) {
     showModalBottomSheet<void>(
       context: context,
@@ -305,8 +310,90 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
+  Widget _buildMacroBox({
+    required String label,
+    required double? value,
+    required Color bgColor,
+    required Color textColor,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _formatMacroBoxValue(value),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: textColor,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: textColor.withValues(alpha: 0.85),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNutriscoreStrip(String activeGrade) {
+    const grades = ['A', 'B', 'C', 'D', 'E'];
+    final upperGrade = activeGrade.toUpperCase();
+    final semanticLabel = grades.contains(upperGrade)
+        ? 'Nutri-Score $upperGrade'
+        : 'Nutri-Score tidak tersedia';
+
+    return Semantics(
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: grades.map((grade) {
+          final isActive = grade == upperGrade;
+          return Container(
+            margin: const EdgeInsets.only(left: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            decoration: BoxDecoration(
+              color: isActive ? _nutriscoreColor(grade) : Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              grade,
+              style: const TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final double cardExtent =
+        300.0 + (textScale > 1.0 ? (textScale - 1.0) * 140.0 : 0.0);
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBars(),
@@ -479,11 +566,11 @@ class _CatalogPageState extends State<CatalogPage> {
                   vertical: 8,
                 ),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: 0.68,
+                    mainAxisExtent: cardExtent,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) => _buildFoodCard(_foods[index]),
@@ -570,32 +657,19 @@ class _CatalogPageState extends State<CatalogPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(15),
-                  ),
-                  child: Container(
-                    height: 112,
-                    width: double.infinity,
-                    color: AppColors.surfaceSubtle,
-                    child: food.gambar != null && food.gambar!.isNotEmpty
-                        ? Image.network(
-                            food.gambar!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Center(
-                              child: Text(
-                                initial,
-                                style: const TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF5C5338),
-                                ),
-                              ),
-                            ),
-                          )
-                        : Center(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  height: 96,
+                  width: double.infinity,
+                  color: Colors.white,
+                  child: food.gambar != null && food.gambar!.isNotEmpty
+                      ? Image.network(
+                          food.gambar!,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => Center(
                             child: Text(
                               initial,
                               style: const TextStyle(
@@ -605,32 +679,19 @@ class _CatalogPageState extends State<CatalogPage> {
                               ),
                             ),
                           ),
-                  ),
-                ),
-                if (food.nutriscore.isNotEmpty)
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _nutriscoreColor(food.nutriscore),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        food.nutriscore,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 11,
+                        )
+                      : Center(
+                          child: Text(
+                            initial,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF5C5338),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-              ],
+                ),
+              ),
             ),
             Expanded(
               child: Padding(
@@ -645,60 +706,105 @@ class _CatalogPageState extends State<CatalogPage> {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
+                        height: 1.2,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const Spacer(),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          food.kcal != null
-                              ? '${food.kcal!.toStringAsFixed(0)} kcal'
-                              : '- kcal',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                            color: AppColors.textPrimary,
-                          ),
+                    if (food.merek.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        food.merek,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
                         ),
-                        const SizedBox(width: 4),
-                        const Text(
-                          '/100g',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: AppColors.textSecondary,
-                          ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _buildMacroBox(
+                          label: 'Protein',
+                          value: food.protein,
+                          bgColor: const Color(0xFFE3ECDC),
+                          textColor: const Color(0xFF2E5A27),
+                        ),
+                        const SizedBox(width: 5),
+                        _buildMacroBox(
+                          label: 'Karbo',
+                          value: food.karbo,
+                          bgColor: const Color(0xFFF6E8BC),
+                          textColor: const Color(0xFF7A5600),
+                        ),
+                        const SizedBox(width: 5),
+                        _buildMacroBox(
+                          label: 'Lemak',
+                          value: food.lemak,
+                          bgColor: const Color(0xFFF4DFDC),
+                          textColor: const Color(0xFF8C2D25),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'P ${_formatMacro(food.protein)}',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: AppColors.textSecondary,
+                        Flexible(
+                          child: Text.rich(
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: food.kcal != null
+                                      ? food.kcal!.toStringAsFixed(0)
+                                      : '-',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const TextSpan(
+                                  text: ' kcal',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        Text(
-                          'C ${_formatMacro(food.karbo)}',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        Text(
-                          'F ${_formatMacro(food.lemak)}',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
+                        _buildNutriscoreStrip(food.nutriscore),
                       ],
+                    ),
+                    const Spacer(),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => _showMacroDetail(food),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          side: const BorderSide(color: Color(0xFFD4AF37)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                        ),
+                        child: const Text(
+                          'Lihat makro detail',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
