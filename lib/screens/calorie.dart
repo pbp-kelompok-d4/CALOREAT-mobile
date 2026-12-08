@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class CaloriePage extends StatefulWidget {
-  const CaloriePage({super.key});
+  const CaloriePage({super.key, this.initialMeal});
+
+  final String? initialMeal;
 
   @override
   State<CaloriePage> createState() => _CaloriePageState();
@@ -26,6 +28,11 @@ class _CaloriePageState extends State<CaloriePage> {
     super.initState();
     _selectedDate = _dateOnlyValue(DateTime.now());
     _snapshotFuture = _loadSnapshot();
+    if (widget.initialMeal != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _addEntry(widget.initialMeal);
+      });
+    }
   }
 
   Future<_CalorieSnapshot> _loadSnapshot() async {

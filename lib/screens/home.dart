@@ -7,6 +7,7 @@ import 'package:caloreat_mobile/widgets/home/community_reviews_card.dart';
 import 'package:caloreat_mobile/widgets/home/guest_hero_card.dart';
 import 'package:caloreat_mobile/widgets/home/home_search_bar.dart';
 import 'package:caloreat_mobile/widgets/home/portion_card.dart';
+import 'package:caloreat_mobile/widgets/home/today_meals_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -62,6 +63,10 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 24),
             const HomeSearchBar(),
             const SizedBox(height: 15),
+            if (isLoggedIn) ...[
+              const TodayMealsCard(),
+              const SizedBox(height: 15),
+            ],
             const IsiPiringkuCard(),
             const SizedBox(height: 15),
             const CommunityReviewsCard(),
