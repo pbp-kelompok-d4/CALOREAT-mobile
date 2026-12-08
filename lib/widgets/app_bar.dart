@@ -26,10 +26,7 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: 64,
       leading: Padding(
         padding: const EdgeInsets.only(left: 8),
-        child: Transform.scale(
-          scale: 0.72,
-          child: const ThemeModeButton(),
-        ),
+        child: Transform.scale(scale: 0.72, child: const ThemeModeButton()),
       ),
       centerTitle: true,
       title: Transform.translate(

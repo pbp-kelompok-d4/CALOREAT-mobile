@@ -15,9 +15,7 @@ class GuestHeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.darkMode ? AppColors.surface : AppColors.textPrimary,
         borderRadius: BorderRadius.circular(24),
-        border: AppColors.darkMode
-            ? Border.all(color: AppColors.border)
-            : null,
+        border: AppColors.darkMode ? Border.all(color: AppColors.border) : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x1F000000),

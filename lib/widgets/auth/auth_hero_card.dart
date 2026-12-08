@@ -14,9 +14,7 @@ class AuthHeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.darkMode ? AppColors.surface : AppColors.textPrimary,
         borderRadius: BorderRadius.circular(28),
-        border: AppColors.darkMode
-            ? Border.all(color: AppColors.border)
-            : null,
+        border: AppColors.darkMode ? Border.all(color: AppColors.border) : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,9 +54,7 @@ class AuthHeroCard extends StatelessWidget {
           Text(
             'Know your meal,\nown your goal.',
             style: textTheme.titleLarge?.copyWith(
-              color: AppColors.darkMode
-                  ? AppColors.textPrimary
-                  : Colors.white,
+              color: AppColors.darkMode ? AppColors.textPrimary : Colors.white,
               fontSize: 28,
               fontWeight: FontWeight.w800,
               height: 1.15,
