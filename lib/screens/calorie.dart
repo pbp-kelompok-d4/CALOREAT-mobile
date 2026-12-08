@@ -1579,15 +1579,15 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
         _activity == null ||
         _goal == null ||
         _birthDate == null) {
-      setState(() => _error = 'Lengkapi semua pilihan profil.');
+      setState(() => _error = 'Complete all profile selections.');
       return;
     }
     if (height == null || height < 50 || height > 260) {
-      setState(() => _error = 'Tinggi harus antara 50–260 cm.');
+      setState(() => _error = 'Height must be between 50–260 cm.');
       return;
     }
     if (weight == null || weight < 20 || weight > 500) {
-      setState(() => _error = 'Berat harus antara 20–500 kg.');
+      setState(() => _error = 'Weight must be between 20–500 kg.');
       return;
     }
     Navigator.pop(context, <String, dynamic>{
@@ -1816,7 +1816,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Atur kebutuhan kalori',
+                          'Set your calorie needs',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
@@ -1824,7 +1824,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                         ),
                         SizedBox(height: 3),
                         Text(
-                          'Sedikit info untuk target yang lebih pas.',
+                          'A few details help us set a better target.',
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11,
@@ -1834,7 +1834,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Tutup',
+                    tooltip: 'Close',
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -1851,8 +1851,8 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                     children: [
                       _sectionHeading(
                         Icons.person_outline_rounded,
-                        'Tentang kamu',
-                        'Pilih yang sesuai dengan dirimu.',
+                        'About you',
+                        'Choose the options that fit you.',
                       ),
                       const SizedBox(height: 11),
                       Row(
@@ -1860,7 +1860,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                           Expanded(
                             child: _choiceCard(
                               icon: Icons.female_rounded,
-                              title: 'Perempuan',
+                              title: 'Female',
                               subtitle: '',
                               selected: _sex == 'female',
                               onTap: () => setState(() => _sex = 'female'),
@@ -1870,7 +1870,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                           Expanded(
                             child: _choiceCard(
                               icon: Icons.male_rounded,
-                              title: 'Laki-laki',
+                              title: 'Male',
                               subtitle: '',
                               selected: _sex == 'male',
                               onTap: () => setState(() => _sex = 'male'),
@@ -1908,7 +1908,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       const Text(
-                                        'Tanggal lahir',
+                                        'Date of birth',
                                         style: TextStyle(
                                           fontSize: 10,
                                           color: AppColors.textSecondary,
@@ -1917,7 +1917,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                                       const SizedBox(height: 2),
                                       Text(
                                         _birthDate == null
-                                            ? 'Pilih tanggal lahir'
+                                            ? 'Select your date of birth'
                                             : _formatDate(_birthDate!),
                                         style: const TextStyle(
                                           fontSize: 13,
@@ -1943,8 +1943,8 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                           Expanded(
                             child: _measurementField(
                               controller: _height,
-                              label: 'Tinggi',
-                              hint: 'Contoh: 165',
+                              label: 'Height',
+                              hint: 'e.g. 165',
                               unit: 'cm',
                               icon: Icons.height_rounded,
                             ),
@@ -1953,8 +1953,8 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                           Expanded(
                             child: _measurementField(
                               controller: _weight,
-                              label: 'Berat',
-                              hint: 'Contoh: 60',
+                              label: 'Weight',
+                              hint: 'e.g. 60',
                               unit: 'kg',
                               icon: Icons.monitor_weight_outlined,
                             ),
@@ -1964,34 +1964,34 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                       const SizedBox(height: 18),
                       _sectionHeading(
                         Icons.directions_walk_rounded,
-                        'Aktivitas harian',
-                        'Pilih tingkat yang paling mendekati.',
+                        'Daily activity',
+                        'Choose the level that best describes you.',
                       ),
                       const SizedBox(height: 11),
                       _choiceGrid(
                         const [
                           (
                             value: 'sedentary',
-                            title: 'Jarang bergerak',
-                            subtitle: 'Lebih sering duduk',
+                            title: 'Sedentary',
+                            subtitle: 'Mostly sitting',
                             icon: Icons.chair_alt_outlined,
                           ),
                           (
                             value: 'light',
-                            title: 'Ringan',
-                            subtitle: 'Jalan atau olahraga santai',
+                            title: 'Light',
+                            subtitle: 'Walking or light exercise',
                             icon: Icons.directions_walk_rounded,
                           ),
                           (
                             value: 'moderate',
-                            title: 'Sedang',
-                            subtitle: 'Aktif beberapa hari',
+                            title: 'Moderate',
+                            subtitle: 'Active a few days a week',
                             icon: Icons.directions_bike_rounded,
                           ),
                           (
                             value: 'active',
-                            title: 'Sangat aktif',
-                            subtitle: 'Olahraga atau kerja aktif',
+                            title: 'Very active',
+                            subtitle: 'Frequent exercise or active work',
                             icon: Icons.fitness_center_rounded,
                           ),
                         ],
@@ -2001,34 +2001,34 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                       const SizedBox(height: 18),
                       _sectionHeading(
                         Icons.flag_outlined,
-                        'Target kamu',
-                        'Pilih perubahan berat yang kamu inginkan.',
+                        'Your goal',
+                        'Choose the weight change you want.',
                       ),
                       const SizedBox(height: 11),
                       _choiceGrid(
                         const [
                           (
                             value: 'lose_05',
-                            title: 'Turun 0,5 kg/minggu',
-                            subtitle: 'Lebih cepat',
+                            title: 'Lose 0.5 kg/week',
+                            subtitle: 'Faster',
                             icon: Icons.trending_down_rounded,
                           ),
                           (
                             value: 'lose_025',
-                            title: 'Turun 0,25 kg/minggu',
-                            subtitle: 'Bertahap',
+                            title: 'Lose 0.25 kg/week',
+                            subtitle: 'Gradual',
                             icon: Icons.south_east_rounded,
                           ),
                           (
                             value: 'maintain',
-                            title: 'Pertahankan berat',
-                            subtitle: 'Tetap seperti sekarang',
+                            title: 'Maintain weight',
+                            subtitle: 'Stay as you are',
                             icon: Icons.balance_rounded,
                           ),
                           (
                             value: 'gain_025',
-                            title: 'Naik 0,25 kg/minggu',
-                            subtitle: 'Bertahap',
+                            title: 'Gain 0.25 kg/week',
+                            subtitle: 'Gradual',
                             icon: Icons.trending_up_rounded,
                           ),
                         ],
@@ -2077,7 +2077,7 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                 children: [
                   const Expanded(
                     child: Text(
-                      'Bisa diubah lagi kapan saja.',
+                      'You can change this anytime.',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 10,
@@ -2086,13 +2086,13 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
                   ),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Batal'),
+                    child: const Text('Cancel'),
                   ),
                   const SizedBox(width: 6),
                   FilledButton.icon(
                     onPressed: _save,
                     icon: const Icon(Icons.check_rounded, size: 18),
-                    label: const Text('Simpan'),
+                    label: const Text('Save'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.textPrimary,
@@ -2130,10 +2130,10 @@ class _EntryEditorDialog extends StatefulWidget {
 
 class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   static const _mealOptions = <(String, String, IconData)>[
-    ('breakfast', 'Sarapan', Icons.wb_sunny_outlined),
-    ('lunch', 'Makan siang', Icons.wb_sunny_rounded),
-    ('dinner', 'Makan malam', Icons.nightlight_outlined),
-    ('snack', 'Camilan', Icons.local_cafe_outlined),
+    ('breakfast', 'Breakfast', Icons.wb_sunny_outlined),
+    ('lunch', 'Lunch', Icons.wb_sunny_rounded),
+    ('dinner', 'Dinner', Icons.nightlight_outlined),
+    ('snack', 'Snack', Icons.local_cafe_outlined),
   ];
 
   final _api = CalorieApiClient();
@@ -2214,7 +2214,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   Future<void> _search() async {
     final query = _query.text.trim();
     if (query.length < 2) {
-      setState(() => _searchError = 'Ketik minimal 2 karakter untuk mencari.');
+      setState(() => _searchError = 'Enter at least 2 characters to search.');
       return;
     }
     final token = _token;
@@ -2231,7 +2231,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
       if (results.isEmpty) {
         setState(
           () => _searchError =
-              'Makanan tidak ditemukan. Isi data makanan secara manual.',
+              'No foods found. Enter the food details manually.',
         );
       }
     } catch (error) {
@@ -2244,7 +2244,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   Future<void> _lookupBarcode() async {
     final code = _barcode.text.trim();
     if (code.length < 8 || code.length > 14 || int.tryParse(code) == null) {
-      setState(() => _searchError = 'Barcode harus berisi 8–14 angka.');
+      setState(() => _searchError = 'Barcode must contain 8–14 digits.');
       return;
     }
     final token = _token;
@@ -2376,8 +2376,8 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
       children: [
         _sectionHeading(
           Icons.search_rounded,
-          'Cari makanan',
-          'Pilih hasil, atau isi detailnya sendiri di bawah.',
+          'Search foods',
+          'Select a result or enter the details below.',
         ),
         const SizedBox(height: 12),
         Row(
@@ -2388,7 +2388,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _search(),
                 decoration: _entryInputDecoration(
-                  hintText: 'Contoh: nasi goreng',
+                  hintText: 'e.g. fried rice',
                   prefixIcon: Icons.restaurant_rounded,
                   fillColor: AppColors.surface,
                 ),
@@ -2423,7 +2423,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _lookupBarcode(),
                 decoration: _entryInputDecoration(
-                  hintText: 'Masukkan kode barcode',
+                  hintText: 'Enter barcode',
                   prefixIcon: Icons.qr_code_2_rounded,
                   fillColor: AppColors.surface,
                 ),
@@ -2435,7 +2435,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
               child: FilledButton.tonalIcon(
                 onPressed: _searching ? null : _lookupBarcode,
                 icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
-                label: const Text('Cari'),
+                label: const Text('Search'),
                 style: FilledButton.styleFrom(
                   foregroundColor: const Color(0xFF8C6500),
                   backgroundColor: AppColors.primarySoft,
@@ -2512,8 +2512,8 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                                   ),
                                 ),
                                 Text(
-                                  '${food.brand.isEmpty ? 'Makanan' : food.brand} · '
-                                  '${food.kcal100g == null ? 'kalori tidak tersedia' : '${_formatNumber(food.kcal100g!)} kcal/100 g'}',
+                                  '${food.brand.isEmpty ? 'Food' : food.brand} · '
+                                  '${food.kcal100g == null ? 'calories unavailable' : '${_formatNumber(food.kcal100g!)} kcal/100 g'}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -2526,7 +2526,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                           ),
                           if (selected)
                             const Text(
-                              'Dipilih',
+                              'Selected',
                               style: TextStyle(
                                 color: AppColors.success,
                                 fontSize: 10,
@@ -2618,8 +2618,8 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                           children: [
                             Text(
                               editing
-                                  ? 'Ubah catatan makanan'
-                                  : 'Catat makanan',
+                                  ? 'Edit food entry'
+                                  : 'Log food',
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w800,
@@ -2628,8 +2628,8 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                             const SizedBox(height: 2),
                             Text(
                               editing
-                                  ? 'Sesuaikan porsi dan detailnya.'
-                                  : 'Cari makanan atau isi detailnya sendiri.',
+                                  ? 'Adjust the portion and details.'
+                                  : 'Search for food or enter its details.',
                               style: const TextStyle(
                                 color: AppColors.textSecondary,
                                 fontSize: 10,
@@ -2639,7 +2639,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Tutup',
+                        tooltip: 'Close',
                         onPressed: () => Navigator.pop(context),
                         icon: const Icon(Icons.close_rounded),
                       ),
@@ -2661,29 +2661,29 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                           ],
                           _sectionHeading(
                             Icons.wb_sunny_outlined,
-                            'Waktu makan',
-                            'Pilih bagian hari yang paling sesuai.',
+                            'Meal',
+                            'Choose the meal that fits best.',
                           ),
                           const SizedBox(height: 8),
                           _mealPicker(),
                           const SizedBox(height: 16),
                           _sectionHeading(
                             Icons.restaurant_rounded,
-                            editing ? 'Detail makanan' : 'Isi detail makanan',
-                            'Porsi dan kalori dipakai untuk menghitung total.',
+                            editing ? 'Food details' : 'Enter food details',
+                            'Portion and calories are used to calculate the total.',
                           ),
                           const SizedBox(height: 3),
                           _validatedTextField(
                             _name,
-                            'Nama makanan',
-                            hintText: 'Contoh: nasi goreng',
+                            'Food name',
+                            hintText: 'e.g. fried rice',
                             prefixIcon: Icons.lunch_dining_outlined,
                             minLength: 5,
                           ),
                           _validatedTextField(
                             _brand,
-                            'Merek (opsional)',
-                            hintText: 'Boleh dikosongkan',
+                            'Brand (optional)',
+                            hintText: 'Leave blank if not applicable',
                             prefixIcon: Icons.sell_outlined,
                             required: false,
                           ),
@@ -2693,7 +2693,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                               Expanded(
                                 child: _validatedNumberField(
                                   _grams,
-                                  'Porsi',
+                                  'Portion',
                                   hintText: '100',
                                   prefixIcon: Icons.scale_outlined,
                                   suffixText: 'g',
@@ -2719,7 +2719,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       IconButton(
-                                        tooltip: 'Kurangi 25 gram',
+                                        tooltip: 'Subtract 25 grams',
                                         onPressed: () => _adjustGrams(-25),
                                         visualDensity: VisualDensity.compact,
                                         icon: const Icon(
@@ -2728,7 +2728,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                                         ),
                                       ),
                                       IconButton(
-                                        tooltip: 'Tambah 25 gram',
+                                        tooltip: 'Add 25 grams',
                                         onPressed: () => _adjustGrams(25),
                                         visualDensity: VisualDensity.compact,
                                         icon: const Icon(
@@ -2744,8 +2744,8 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                           ),
                           _validatedNumberField(
                             _kcal,
-                            'Kalori per 100 g',
-                            hintText: 'Contoh: 165',
+                            'Calories per 100 g',
+                            hintText: 'e.g. 165',
                             prefixIcon: Icons.local_fire_department_outlined,
                             suffixText: 'kcal',
                             minimum: 0,
@@ -2772,7 +2772,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                                 const SizedBox(width: 9),
                                 const Expanded(
                                   child: Text(
-                                    'Perkiraan kalori untuk porsi ini',
+                                    'Estimated calories for this portion',
                                     style: TextStyle(
                                       color: Color(0xFF6E5A2B),
                                       fontSize: 11,
@@ -2796,8 +2796,8 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                           const SizedBox(height: 18),
                           _sectionHeading(
                             Icons.pie_chart_outline_rounded,
-                            'Info gizi tambahan',
-                            'Nilai per 100 g · semuanya opsional.',
+                            'Additional nutrition',
+                            'Values per 100 g · all optional.',
                           ),
                           LayoutBuilder(
                             builder: (context, constraints) {
@@ -2826,7 +2826,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                                     width: fieldWidth,
                                     child: _validatedNumberField(
                                       _carbs,
-                                      'Karbo (g)',
+                                      'Carbs (g)',
                                       required: false,
                                       maximum: 100,
                                     ),
@@ -2835,7 +2835,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                                     width: fieldWidth,
                                     child: _validatedNumberField(
                                       _fat,
-                                      'Lemak (g)',
+                                      'Fat (g)',
                                       required: false,
                                       maximum: 100,
                                     ),
@@ -2865,7 +2865,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                     children: [
                       const Expanded(
                         child: Text(
-                          'Bisa diubah lagi kapan saja.',
+                          'You can change this anytime.',
                           style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 10,
@@ -2874,13 +2874,13 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text('Batal'),
+                        child: const Text('Cancel'),
                       ),
                       const SizedBox(width: 6),
                       FilledButton.icon(
                         onPressed: _save,
                         icon: const Icon(Icons.check_rounded, size: 18),
-                        label: const Text('Simpan'),
+                        label: const Text('Save'),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: AppColors.textPrimary,
@@ -2922,7 +2922,7 @@ Widget _validatedTextField(
       final text = value?.trim() ?? '';
       if (!required && text.isEmpty) return null;
       if (text.length < minLength || text.length > 200) {
-        return 'Isi antara $minLength–200 karakter.';
+        return 'Enter between $minLength and 200 characters.';
       }
       return null;
     },
@@ -2957,7 +2957,7 @@ Widget _validatedNumberField(
       final normalized = text.replaceAll(',', '.');
       final number = double.tryParse(normalized);
       if (number == null || number < minimum || number > maximum) {
-        return 'Masukkan angka $minimum–$maximum.';
+        return 'Enter a number between $minimum and $maximum.';
       }
       return null;
     },
