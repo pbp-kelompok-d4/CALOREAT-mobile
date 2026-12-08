@@ -1,7 +1,6 @@
 import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/screens/catalog.dart';
-import 'package:caloreat_mobile/screens/home/home_guest.dart';
-import 'package:caloreat_mobile/screens/home/home_user.dart';
+import 'package:caloreat_mobile/screens/home.dart';
 import 'package:caloreat_mobile/screens/portion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:caloreat_mobile/screens/auth.dart';
@@ -17,11 +16,6 @@ class BottomNavBar extends StatelessWidget {
   /// Tabs that need an account.
   static const Set<int> _guestLockedTabs = {2};
 
-  static Widget homePage(BuildContext context) {
-    final isGuest = !context.read<AuthState>().isLoggedIn;
-    return isGuest ? const MyHomePageGuest() : const MyHomePageUser();
-  }
-
   static void navigateToTab(BuildContext context, Widget destination) {
     Navigator.pushAndRemoveUntil(
       context,
@@ -35,7 +29,7 @@ class BottomNavBar extends StatelessWidget {
   }
 
   static void goHome(BuildContext context) {
-    navigateToTab(context, homePage(context));
+    navigateToTab(context, const HomePage());
   }
 
   void _handleTap(BuildContext context, int index) {
@@ -56,11 +50,11 @@ class BottomNavBar extends StatelessWidget {
     }
 
     final Widget destination = switch (index) {
-      0 => homePage(context),
+      0 => const HomePage(),
       1 => const CatalogPage(),
       2 => const CaloriePage(),
       3 => const PortionPage(),
-      _ => homePage(context),
+      _ => const HomePage(),
     };
 
     navigateToTab(context, destination);

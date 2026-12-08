@@ -1,23 +1,32 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/models/calorie_models.dart';
+import 'package:caloreat_mobile/screens/calorie.dart';
+import 'package:caloreat_mobile/services/auth_state.dart';
+import 'package:caloreat_mobile/services/calorie_api_client.dart';
+import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-class CalorieHeroCard extends StatelessWidget {
-  const CalorieHeroCard({
-    super.key,
-    required this.summary,
-    this.isLoading = false,
-    this.errorMessage,
-    this.onRetry,
-    this.onTap,
-  });
+class CalorieHeroCard extends StatefulWidget {
+  const CalorieHeroCard({super.key, this.onTap});
 
-  final CalorieSummary? summary;
-  final bool isLoading;
-  final String? errorMessage;
-  final VoidCallback? onRetry;
   final VoidCallback? onTap;
+
+  @override
+  State<CalorieHeroCard> createState() => _CalorieHeroCardState();
+}
+
+class _CalorieHeroCardState extends State<CalorieHeroCard> {
+  Future<CalorieSummary>? _summaryFuture;
+  String? _loadedToken;
+
+  static String _todayIso() {
+    final now = DateTime.now();
+    final month = now.month.toString().padLeft(2, '0');
+    final day = now.day.toString().padLeft(2, '0');
+    return '${now.year}-$month-$day';
+  }
 
   static String _formatWhole(num value) {
     final rounded = value.round();
@@ -32,6 +41,39 @@ class CalorieHeroCard extends StatelessWidget {
       buffer.write(digits[i]);
     }
     return isNegative ? '-$buffer' : buffer.toString();
+  }
+
+  Future<CalorieSummary> _fetchSummary(String? token) async {
+    if (token == null || token.isEmpty) {
+      throw const CalorieApiException(401, 'Not logged in.');
+    }
+    return context.read<CalorieApiClient>().getSummary(token, _todayIso());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final token = context.watch<AuthState>().token;
+    if (_summaryFuture == null || token != _loadedToken) {
+      _loadedToken = token;
+      _summaryFuture = _fetchSummary(token);
+    }
+  }
+
+  void _reload() {
+    final token = context.read<AuthState>().token;
+    setState(() {
+      _loadedToken = token;
+      _summaryFuture = _fetchSummary(token);
+    });
+  }
+
+  void _handleTap() {
+    if (widget.onTap != null) {
+      widget.onTap!();
+      return;
+    }
+    BottomNavBar.navigateToTab(context, const CaloriePage());
   }
 
   @override
@@ -54,17 +96,34 @@ class CalorieHeroCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: _handleTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
-            child: _buildBody(),
+            child: FutureBuilder<CalorieSummary>(
+              future: _summaryFuture,
+              builder: (context, snapshot) {
+                return _buildBody(
+                  summary: snapshot.data,
+                  isLoading:
+                      snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData,
+                  errorMessage: snapshot.hasError && !snapshot.hasData
+                      ? '${snapshot.error}'
+                      : null,
+                );
+              },
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody({
+    required CalorieSummary? summary,
+    required bool isLoading,
+    required String? errorMessage,
+  }) {
     if (isLoading && summary == null) {
       return const SizedBox(
         height: 112,
@@ -106,25 +165,23 @@ class CalorieHeroCard extends StatelessWidget {
               fontSize: 13,
             ),
           ),
-          if (onRetry != null) ...[
-            const SizedBox(height: 14),
-            FilledButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry'),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.textPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                textStyle: GoogleFonts.outfit(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                ),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            onPressed: _reload,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: const Text('Retry'),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textPrimary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              textStyle: GoogleFonts.outfit(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
+          ),
         ],
       );
     }
@@ -155,7 +212,7 @@ class CalorieHeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: onTap,
+            onPressed: _handleTap,
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.textPrimary,
