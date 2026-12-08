@@ -6,6 +6,7 @@ import 'package:caloreat_mobile/services/calorie_api_client.dart';
 import 'package:caloreat_mobile/widgets/app_bar.dart';
 import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:caloreat_mobile/widgets/home/calorie_hero_card.dart';
+import 'package:caloreat_mobile/widgets/home/community_reviews_card.dart';
 import 'package:caloreat_mobile/widgets/home/home_search_bar.dart';
 import 'package:caloreat_mobile/widgets/home/portion_card.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -111,6 +112,8 @@ class _MyHomePageUserState extends State<MyHomePageUser> {
               const HomeSearchBar(),
               const SizedBox(height: 15),
               const IsiPiringkuCard(),
+              const SizedBox(height: 15),
+              const CommunityReviewsCard(),
             ],
           ),
         ),
