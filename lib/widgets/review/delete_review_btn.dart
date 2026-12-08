@@ -2,6 +2,7 @@ import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/snack_bar.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -20,6 +21,7 @@ class _DeleteReviewBtnState extends State<DeleteReviewBtn> {
 
   Future<void> _confirmAndDelete() async {
     if (_isDeleting) return;
+    HapticFeedback.mediumImpact();
     final reviewId = widget.reviewId;
 
     final confirmed = await showDialog<bool>(
