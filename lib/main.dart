@@ -7,7 +7,7 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
-import 'package:caloreat_mobile/screens/auth.dart';
+import 'package:caloreat_mobile/screens/welcome.dart';
 
 class AppColors {
   static const Color background = Color(0xFFFAF9F6);
@@ -92,7 +92,7 @@ class MyApp extends StatelessWidget {
             bodySmall: TextStyle(color: AppColors.textSecondary),
           ),
         ),
-        home: const AuthPage(),
+        home: const WelcomePage(),
       ),
     );
   }
