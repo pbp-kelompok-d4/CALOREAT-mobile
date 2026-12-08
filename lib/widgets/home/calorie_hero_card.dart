@@ -56,7 +56,7 @@ class CalorieHeroCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
             child: _buildBody(),
           ),
         ),
@@ -67,7 +67,7 @@ class CalorieHeroCard extends StatelessWidget {
   Widget _buildBody() {
     if (isLoading && summary == null) {
       return const SizedBox(
-        height: 176,
+        height: 112,
         child: Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
@@ -186,225 +186,91 @@ class CalorieHeroCard extends StatelessWidget {
           );
     final headlineSubtitle = overGoal ? 'kcal over today' : 'kcal left today';
 
-    final carbsTarget = data.carbsTargetGrams ?? (goal * 0.50 / 4);
-    final proteinTarget = data.proteinTargetGrams ?? (goal * 0.20 / 4);
-    final fatTarget = data.fatTargetGrams ?? (goal * 0.30 / 9);
-
-    final statusBg = overGoal ? AppColors.overGoalBg : AppColors.onTrackBg;
-    final statusColor = overGoal
-        ? AppColors.overGoalText
-        : AppColors.onTrackText;
-    final statusText = overGoal
-        ? 'Over goal · $percent%'
-        : 'On track · $percent%';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Semantics(
-              label:
-                  '${_formatWhole(consumed)} of ${_formatWhole(goal)} calories consumed, $percent percent',
-              excludeSemantics: true,
-              child: SizedBox(
-                width: 112,
-                height: 112,
-                child: Stack(
-                  alignment: Alignment.center,
+        Semantics(
+          label:
+              '${_formatWhole(consumed)} of ${_formatWhole(goal)} calories consumed, $percent percent',
+          excludeSemantics: true,
+          child: SizedBox(
+            width: 112,
+            height: 112,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox.expand(
+                  child: CircularProgressIndicator(
+                    value: ratio,
+                    strokeWidth: 11,
+                    strokeCap: StrokeCap.round,
+                    backgroundColor: AppColors.heroTrack,
+                    color: overGoal
+                        ? AppColors.overGoalText
+                        : AppColors.primary,
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox.expand(
-                      child: CircularProgressIndicator(
-                        value: ratio,
-                        strokeWidth: 11,
-                        strokeCap: StrokeCap.round,
-                        backgroundColor: AppColors.heroTrack,
-                        color: overGoal
-                            ? AppColors.overGoalText
-                            : AppColors.primary,
+                    Text(
+                      _formatWhole(consumed),
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        height: 1.05,
                       ),
                     ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _formatWhole(consumed),
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            height: 1.05,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'of ${_formatWhole(goal)}',
-                          style: GoogleFonts.outfit(
-                            color: AppColors.onHeroMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 2),
+                    Text(
+                      'of ${_formatWhole(goal)}',
+                      style: GoogleFonts.outfit(
+                        color: AppColors.onHeroMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
-              ),
+              ],
             ),
-            const SizedBox(width: 20),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    headlineNumber,
-                    style: GoogleFonts.outfit(
-                      color: overGoal
-                          ? AppColors.overGoalText
-                          : AppColors.primary,
-                      fontSize: 40,
-                      fontWeight: FontWeight.w800,
-                      height: 1.0,
-                      letterSpacing: -1.0,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    headlineSubtitle,
-                    style: GoogleFonts.outfit(
-                      color: AppColors.onHeroMuted,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusBg,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: statusColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            statusText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              color: statusColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        Container(height: 1, color: AppColors.heroDivider),
-        const SizedBox(height: 16),
-        Row(
-          spacing: 14,
-          children: [
-            Expanded(
-              child: _HeroMacroColumn(
-                label: 'Carbs',
-                consumed: data.carbsGrams,
-                target: carbsTarget,
-                color: AppColors.primary,
-              ),
-            ),
-            Expanded(
-              child: _HeroMacroColumn(
-                label: 'Protein',
-                consumed: data.proteinGrams,
-                target: proteinTarget,
-                color: AppColors.success,
-              ),
-            ),
-            Expanded(
-              child: _HeroMacroColumn(
-                label: 'Fat',
-                consumed: data.fatGrams,
-                target: fatTarget,
-                color: AppColors.fat,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _HeroMacroColumn extends StatelessWidget {
-  const _HeroMacroColumn({
-    required this.label,
-    required this.consumed,
-    required this.target,
-    required this.color,
-  });
-
-  final String label;
-  final double consumed;
-  final double target;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final ratio = target <= 0 ? 0.0 : (consumed / target).clamp(0.0, 1.0);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.outfit(
-            color: AppColors.onHeroMuted,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          '${consumed.round()} / ${target.round()}g',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.outfit(
-            color: Colors.white,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: ratio,
-            minHeight: 5,
-            color: color,
-            backgroundColor: AppColors.heroTrack,
+        const SizedBox(width: 24),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.center,
+                child: Text(
+                  headlineNumber,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                    color: overGoal
+                        ? AppColors.overGoalText
+                        : AppColors.primary,
+                    fontSize: 48,
+                    fontWeight: FontWeight.w800,
+                    height: 1.0,
+                    letterSpacing: -1.0,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                headlineSubtitle,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(
+                  color: AppColors.onHeroMuted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
         ),
       ],
