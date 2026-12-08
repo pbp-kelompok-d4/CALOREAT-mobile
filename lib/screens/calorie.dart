@@ -292,6 +292,8 @@ class _CaloriePageState extends State<CaloriePage> {
                     week: data.week,
                     onSelectDate: (value) =>
                         _moveDate(value.difference(_selectedDate).inDays),
+                    onPreviousDate: () => _moveDate(-1),
+                    onNextDate: () => _moveDate(1),
                     onPickDate: _pickDate,
                     onEditProfile: () => _editProfile(data.profile),
                     onAddEntry: (meal) => _addEntry(meal: meal),
@@ -327,6 +329,8 @@ class _TrackerContent extends StatelessWidget {
     required this.entries,
     required this.week,
     required this.onSelectDate,
+    required this.onPreviousDate,
+    required this.onNextDate,
     required this.onPickDate,
     required this.onEditProfile,
     required this.onAddEntry,
@@ -340,6 +344,8 @@ class _TrackerContent extends StatelessWidget {
   final List<CalorieEntry> entries;
   final List<CalorieDayTotal> week;
   final ValueChanged<DateTime> onSelectDate;
+  final VoidCallback onPreviousDate;
+  final VoidCallback onNextDate;
   final VoidCallback onPickDate;
   final VoidCallback onEditProfile;
   final ValueChanged<String?> onAddEntry;
@@ -361,52 +367,66 @@ class _TrackerContent extends StatelessWidget {
     };
 
     final goal = (summary.goalKcal ?? profile.goalKcal?.toDouble())?.round();
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = width < 600
+        ? 18.0
+        : width < 1000
+        ? 30.0
+        : 44.0;
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        horizontalPadding,
+        12,
+        horizontalPadding,
+        28,
+      ),
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Calorie Tracker',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontSize: 23,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+            Expanded(
+              child: Text(
+                'Calorie Tracker',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
                 ),
-                _DateBadge(date: date, onPick: onPickDate),
-              ],
+              ),
             ),
-            const SizedBox(height: 14),
-            _WeekDateStrip(
-              date: date,
-              days: week,
-              goalKcal: goal,
-              onSelectDate: onSelectDate,
-            ),
-            const SizedBox(height: 14),
-            _DailySummaryCard(summary: summary),
-            const SizedBox(height: 14),
-            _MealsCard(
-              meals: _meals,
-              grouped: grouped,
-              totalKcal: summary.consumedKcal,
-              onAddEntry: onAddEntry,
-              onEditEntry: onEditEntry,
-              onDeleteEntry: onDeleteEntry,
-            ),
-            const SizedBox(height: 14),
-            _WeeklyCard(days: week, goalKcal: goal, selectedDate: date),
-            const SizedBox(height: 14),
-            _NutritionNeedsCard(profile: profile, onEdit: onEditProfile),
+            _DateBadge(date: date, onPick: onPickDate),
           ],
         ),
-      ),
+        if (!profile.complete) ...[
+          const SizedBox(height: 14),
+          _NutritionNeedsCard(profile: profile, onEdit: onEditProfile),
+        ],
+        const SizedBox(height: 14),
+        _WeekDateStrip(
+          date: date,
+          days: week,
+          goalKcal: goal,
+          onSelectDate: onSelectDate,
+          onPreviousDate: onPreviousDate,
+          onNextDate: onNextDate,
+        ),
+        const SizedBox(height: 14),
+        _DailySummaryCard(summary: summary),
+        const SizedBox(height: 14),
+        _MealsCard(
+          meals: _meals,
+          grouped: grouped,
+          totalKcal: summary.consumedKcal,
+          onAddEntry: onAddEntry,
+          onEditEntry: onEditEntry,
+          onDeleteEntry: onDeleteEntry,
+        ),
+        const SizedBox(height: 14),
+        _WeeklyCard(days: week, goalKcal: goal, selectedDate: date),
+        if (profile.complete) ...[
+          const SizedBox(height: 14),
+          _NutritionNeedsCard(profile: profile, onEdit: onEditProfile),
+        ],
+      ],
     );
   }
 }
@@ -447,12 +467,16 @@ class _WeekDateStrip extends StatelessWidget {
     required this.days,
     required this.goalKcal,
     required this.onSelectDate,
+    required this.onPreviousDate,
+    required this.onNextDate,
   });
 
   final DateTime date;
   final List<CalorieDayTotal> days;
   final int? goalKcal;
   final ValueChanged<DateTime> onSelectDate;
+  final VoidCallback onPreviousDate;
+  final VoidCallback onNextDate;
 
   @override
   Widget build(BuildContext context) {
@@ -461,10 +485,21 @@ class _WeekDateStrip extends StatelessWidget {
       7,
       (index) => _dateOnlyValue(date.subtract(Duration(days: 6 - index))),
     );
+    final canGoForward = date.isBefore(_dateOnlyValue(DateTime.now()));
     return _TrackerCard(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       child: Row(
         children: [
+          IconButton(
+            tooltip: 'Previous day',
+            onPressed: onPreviousDate,
+            icon: const Icon(Icons.chevron_left_rounded),
+            color: AppColors.textSecondary,
+            iconSize: 20,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 32, height: 48),
+          ),
           for (final dayDate in dates)
             Expanded(
               child: _WeekDateItem(
@@ -475,6 +510,16 @@ class _WeekDateStrip extends StatelessWidget {
                 onTap: () => onSelectDate(dayDate),
               ),
             ),
+          IconButton(
+            tooltip: 'Next day',
+            onPressed: canGoForward ? onNextDate : null,
+            icon: const Icon(Icons.chevron_right_rounded),
+            color: AppColors.textSecondary,
+            iconSize: 20,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 32, height: 48),
+          ),
         ],
       ),
     );
@@ -762,6 +807,7 @@ class _NutritionNeedsCard extends StatelessWidget {
               ),
             ],
           ),
+          if (profile.complete) const SizedBox(height: 12),
           if (profile.complete)
             Row(
               children: [
@@ -871,6 +917,9 @@ class _WeeklyCard extends StatelessWidget {
     final chartMax = highest > (goalKcal ?? 0)
         ? highest
         : (goalKcal ?? 0).toDouble();
+    final goalLineY = goalKcal == null || chartMax <= 0
+        ? null
+        : 104.0 - ((goalKcal! / chartMax).clamp(0.0, 1.0).toDouble() * 78.0);
     return _TrackerCard(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -906,18 +955,30 @@ class _WeeklyCard extends StatelessWidget {
           const SizedBox(height: 8),
           SizedBox(
             height: 122,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Stack(
               children: [
-                for (final day in days)
-                  Expanded(
-                    child: _WeekBar(
-                      day: day,
-                      chartMax: chartMax,
-                      goalKcal: goalKcal,
-                      selected: day.date == _dateOnly(selectedDate),
+                if (goalLineY != null)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _GoalLinePainter(y: goalLineY),
+                      ),
                     ),
                   ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final day in days)
+                      Expanded(
+                        child: _WeekBar(
+                          day: day,
+                          chartMax: chartMax,
+                          goalKcal: goalKcal,
+                          selected: day.date == _dateOnly(selectedDate),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -946,6 +1007,31 @@ class _WeeklyCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _GoalLinePainter extends CustomPainter {
+  const _GoalLinePainter({required this.y});
+
+  final double y;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFB9B4A9)
+      ..strokeWidth = 1.4;
+    const dashWidth = 5.0;
+    const dashGap = 4.0;
+    var x = 2.0;
+    while (x < size.width) {
+      final end = (x + dashWidth).clamp(0.0, size.width).toDouble();
+      canvas.drawLine(Offset(x, y), Offset(end, y), paint);
+      x += dashWidth + dashGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GoalLinePainter oldDelegate) =>
+      oldDelegate.y != y;
 }
 
 class _WeekBar extends StatelessWidget {
@@ -1105,96 +1191,149 @@ class _MealRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = entries.fold<double>(0, (sum, entry) => sum + entry.kcal);
     final foodNames = entries.map((entry) => entry.name).join(', ');
-    return Column(
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: meal.$4,
-                borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: meal.$4,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(meal.$3, size: 19, color: _mealIconColor(meal.$1)),
               ),
-              child: Icon(meal.$3, size: 19, color: _mealIconColor(meal.$1)),
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      meal.$2,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      foodNames.isEmpty ? 'Nothing logged yet' : foodNames,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 5),
+              if (entries.isNotEmpty)
+                Text(
+                  '${_formatNumber(total)} kcal',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
+              else
+                const SizedBox(width: 5),
+              const SizedBox(width: 7),
+              _RoundIconButton(
+                icon: Icons.add,
+                onPressed: onAdd,
+                tooltip: 'Add to ${meal.$2.toLowerCase()}',
+              ),
+            ],
+          ),
+          for (final entry in entries)
+            Padding(
+              padding: const EdgeInsets.only(left: 48),
+              child: Row(
                 children: [
-                  Text(
-                    meal.$2,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: Text(
+                      '${_formatNumber(entry.grams)} g${entry.brand.isEmpty ? '' : ' · ${entry.brand}'}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    foodNames.isEmpty ? 'Nothing logged yet' : foodNames,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10,
+                  PopupMenuButton<String>(
+                    tooltip: 'Food entry actions',
+                    padding: EdgeInsets.zero,
+                    iconSize: 17,
+                    color: const Color(0xFFFFFCF6),
+                    surfaceTintColor: Colors.transparent,
+                    elevation: 8,
+                    shadowColor: const Color(0x221A170F),
+                    menuPadding: const EdgeInsets.symmetric(vertical: 6),
+                    constraints: const BoxConstraints(
+                      minWidth: 160,
+                      maxWidth: 190,
                     ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: const BorderSide(color: AppColors.border),
+                    ),
+                    onSelected: (action) => action == 'edit'
+                        ? onEditEntry(entry)
+                        : onDeleteEntry(entry),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'edit',
+                        height: 46,
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.edit_outlined,
+                              size: 18,
+                              color: Color(0xFF946900),
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              'Edit',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        height: 46,
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                              color: AppColors.danger,
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              'Delete',
+                              style: TextStyle(
+                                color: AppColors.danger,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 5),
-            if (entries.isNotEmpty)
-              Text(
-                '${_formatNumber(total)} kcal',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              )
-            else
-              const SizedBox(width: 5),
-            const SizedBox(width: 7),
-            _RoundIconButton(
-              icon: Icons.add,
-              onPressed: onAdd,
-              tooltip: 'Add to ${meal.$2.toLowerCase()}',
-            ),
-          ],
-        ),
-        for (final entry in entries)
-          Padding(
-            padding: const EdgeInsets.only(left: 48),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${_formatNumber(entry.grams)} g${entry.brand.isEmpty ? '' : ' · ${entry.brand}'}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 10,
-                    ),
-                  ),
-                ),
-                PopupMenuButton<String>(
-                  tooltip: 'Food entry actions',
-                  padding: EdgeInsets.zero,
-                  iconSize: 17,
-                  onSelected: (action) => action == 'edit'
-                      ? onEditEntry(entry)
-                      : onDeleteEntry(entry),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 8),
-      ],
+          const SizedBox(height: 2),
+        ],
+      ),
     );
   }
 }
@@ -1441,99 +1580,515 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Profil kebutuhan kalori'),
-    content: SizedBox(
-      width: 440,
-      child: SingleChildScrollView(
+  Widget _sectionHeading(IconData icon, String title, String subtitle) => Row(
+    children: [
+      Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: AppColors.primarySoft,
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: Icon(icon, color: const Color(0xFF946900), size: 19),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            DropdownButtonFormField<String>(
-              initialValue: _sex,
-              decoration: const InputDecoration(labelText: 'Jenis kelamin'),
-              items: const [
-                DropdownMenuItem(value: 'female', child: Text('Perempuan')),
-                DropdownMenuItem(value: 'male', child: Text('Laki-laki')),
-              ],
-              onChanged: (value) => setState(() => _sex = value),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
             ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _chooseBirthDate,
-              icon: const Icon(Icons.calendar_month_outlined),
-              label: Text(
-                _birthDate == null
-                    ? 'Pilih tanggal lahir'
-                    : 'Lahir · ${_formatDate(_birthDate!)}',
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
               ),
             ),
-            _numberField(_height, 'Tinggi (cm)'),
-            _numberField(_weight, 'Berat (kg)'),
-            DropdownButtonFormField<String>(
-              initialValue: _activity,
-              decoration: const InputDecoration(labelText: 'Tingkat aktivitas'),
-              items: const [
-                DropdownMenuItem(
-                  value: 'sedentary',
-                  child: Text('Jarang bergerak'),
-                ),
-                DropdownMenuItem(
-                  value: 'light',
-                  child: Text('Aktivitas ringan'),
-                ),
-                DropdownMenuItem(
-                  value: 'moderate',
-                  child: Text('Aktivitas sedang'),
-                ),
-                DropdownMenuItem(value: 'active', child: Text('Aktif')),
-              ],
-              onChanged: (value) => setState(() => _activity = value),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _choiceCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool selected,
+    required VoidCallback onTap,
+  }) => Material(
+    color: selected ? const Color(0xFFFFF6D9) : AppColors.surface,
+    borderRadius: BorderRadius.circular(15),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(15),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 68),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: selected
+                  ? const Color(0xFF946900)
+                  : AppColors.textSecondary,
+              size: 20,
             ),
-            DropdownButtonFormField<String>(
-              initialValue: _goal,
-              decoration: const InputDecoration(
-                labelText: 'Tujuan berat badan',
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 9,
+                        height: 1.15,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-              items: const [
-                DropdownMenuItem(
-                  value: 'lose_05',
-                  child: Text('Turun 0,5 kg/minggu'),
-                ),
-                DropdownMenuItem(
-                  value: 'lose_025',
-                  child: Text('Turun 0,25 kg/minggu'),
-                ),
-                DropdownMenuItem(
-                  value: 'maintain',
-                  child: Text('Mempertahankan berat'),
-                ),
-                DropdownMenuItem(
-                  value: 'gain_025',
-                  child: Text('Naik 0,25 kg/minggu'),
-                ),
-              ],
-              onChanged: (value) => setState(() => _goal = value),
             ),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+            if (selected) ...[
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.check_circle,
+                color: Color(0xFFB38300),
+                size: 16,
               ),
             ],
           ],
         ),
       ),
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Batal'),
+  );
+
+  Widget _choiceGrid(
+    List<({String value, String title, String subtitle, IconData icon})>
+    options,
+    String? selectedValue,
+    ValueChanged<String> onSelected,
+  ) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = (constraints.maxWidth - 9) / 2;
+      return Wrap(
+        spacing: 9,
+        runSpacing: 9,
+        children: [
+          for (final option in options)
+            SizedBox(
+              width: width,
+              child: _choiceCard(
+                icon: option.icon,
+                title: option.title,
+                subtitle: option.subtitle,
+                selected: selectedValue == option.value,
+                onTap: () => onSelected(option.value),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _measurementField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required String unit,
+    required IconData icon,
+  }) => TextField(
+    controller: controller,
+    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+    decoration: InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: Icon(icon, size: 19),
+      suffixText: unit,
+      filled: true,
+      fillColor: AppColors.surface,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: AppColors.border),
       ),
-      FilledButton(onPressed: _save, child: const Text('Simpan')),
-    ],
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: AppColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Dialog(
+    insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+    backgroundColor: Colors.transparent,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: 500,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFCF6),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: AppColors.border),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x221A170F),
+              blurRadius: 24,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 12, 12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: const Icon(
+                      Icons.local_fire_department_rounded,
+                      color: Color(0xFF946900),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Atur kebutuhan kalori',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'Sedikit info untuk target yang lebih pas.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Tutup',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: AppColors.border),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                child: Form(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _sectionHeading(
+                        Icons.person_outline_rounded,
+                        'Tentang kamu',
+                        'Pilih yang sesuai dengan dirimu.',
+                      ),
+                      const SizedBox(height: 11),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _choiceCard(
+                              icon: Icons.female_rounded,
+                              title: 'Perempuan',
+                              subtitle: '',
+                              selected: _sex == 'female',
+                              onTap: () => setState(() => _sex = 'female'),
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: _choiceCard(
+                              icon: Icons.male_rounded,
+                              title: 'Laki-laki',
+                              subtitle: '',
+                              selected: _sex == 'male',
+                              onTap: () => setState(() => _sex = 'male'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 9),
+                      Material(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(15),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(15),
+                          onTap: _chooseBirthDate,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.cake_outlined,
+                                  color: Color(0xFF946900),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        'Tanggal lahir',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: AppColors.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _birthDate == null
+                                            ? 'Pilih tanggal lahir'
+                                            : _formatDate(_birthDate!),
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.calendar_month_outlined,
+                                  size: 18,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _measurementField(
+                              controller: _height,
+                              label: 'Tinggi',
+                              hint: 'Contoh: 165',
+                              unit: 'cm',
+                              icon: Icons.height_rounded,
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: _measurementField(
+                              controller: _weight,
+                              label: 'Berat',
+                              hint: 'Contoh: 60',
+                              unit: 'kg',
+                              icon: Icons.monitor_weight_outlined,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      _sectionHeading(
+                        Icons.directions_walk_rounded,
+                        'Aktivitas harian',
+                        'Pilih tingkat yang paling mendekati.',
+                      ),
+                      const SizedBox(height: 11),
+                      _choiceGrid(
+                        const [
+                          (
+                            value: 'sedentary',
+                            title: 'Jarang bergerak',
+                            subtitle: 'Lebih sering duduk',
+                            icon: Icons.chair_alt_outlined,
+                          ),
+                          (
+                            value: 'light',
+                            title: 'Ringan',
+                            subtitle: 'Jalan atau olahraga santai',
+                            icon: Icons.directions_walk_rounded,
+                          ),
+                          (
+                            value: 'moderate',
+                            title: 'Sedang',
+                            subtitle: 'Aktif beberapa hari',
+                            icon: Icons.directions_bike_rounded,
+                          ),
+                          (
+                            value: 'active',
+                            title: 'Sangat aktif',
+                            subtitle: 'Olahraga atau kerja aktif',
+                            icon: Icons.fitness_center_rounded,
+                          ),
+                        ],
+                        _activity,
+                        (value) => setState(() => _activity = value),
+                      ),
+                      const SizedBox(height: 18),
+                      _sectionHeading(
+                        Icons.flag_outlined,
+                        'Target kamu',
+                        'Pilih perubahan berat yang kamu inginkan.',
+                      ),
+                      const SizedBox(height: 11),
+                      _choiceGrid(
+                        const [
+                          (
+                            value: 'lose_05',
+                            title: 'Turun 0,5 kg/minggu',
+                            subtitle: 'Lebih cepat',
+                            icon: Icons.trending_down_rounded,
+                          ),
+                          (
+                            value: 'lose_025',
+                            title: 'Turun 0,25 kg/minggu',
+                            subtitle: 'Bertahap',
+                            icon: Icons.south_east_rounded,
+                          ),
+                          (
+                            value: 'maintain',
+                            title: 'Pertahankan berat',
+                            subtitle: 'Tetap seperti sekarang',
+                            icon: Icons.balance_rounded,
+                          ),
+                          (
+                            value: 'gain_025',
+                            title: 'Naik 0,25 kg/minggu',
+                            subtitle: 'Bertahap',
+                            icon: Icons.trending_up_rounded,
+                          ),
+                        ],
+                        _goal,
+                        (value) => setState(() => _goal = value),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFEFED),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.info_outline_rounded,
+                                color: AppColors.danger,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _error!,
+                                  style: const TextStyle(
+                                    color: AppColors.danger,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const Divider(height: 1, color: AppColors.border),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Bisa diubah lagi kapan saja.',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Batal'),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton.icon(
+                    onPressed: _save,
+                    icon: const Icon(Icons.check_rounded, size: 18),
+                    label: const Text('Simpan'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.textPrimary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
 
@@ -1554,6 +2109,13 @@ class _EntryEditorDialog extends StatefulWidget {
 }
 
 class _EntryEditorDialogState extends State<_EntryEditorDialog> {
+  static const _mealOptions = <(String, String, IconData)>[
+    ('breakfast', 'Sarapan', Icons.wb_sunny_outlined),
+    ('lunch', 'Makan siang', Icons.wb_sunny_rounded),
+    ('dinner', 'Makan malam', Icons.nightlight_outlined),
+    ('snack', 'Camilan', Icons.local_cafe_outlined),
+  ];
+
   final _api = CalorieApiClient();
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _query = TextEditingController();
@@ -1587,6 +2149,13 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   bool _searching = false;
   String? _searchError;
   String? _error;
+
+  double? get _portionKcal {
+    final grams = _parseNumber(_grams);
+    final kcalPer100g = _parseNumber(_kcal);
+    if (grams == null || kcalPer100g == null) return null;
+    return grams * kcalPer100g / 100;
+  }
 
   @override
   void initState() {
@@ -1697,6 +2266,266 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
     return double.tryParse(value);
   }
 
+  void _adjustGrams(int amount) {
+    final current = _parseNumber(_grams) ?? 100;
+    final next = (current + amount).clamp(1, 5000).round();
+    _grams.value = TextEditingValue(
+      text: '$next',
+      selection: TextSelection.collapsed(offset: '$next'.length),
+    );
+    setState(() {});
+  }
+
+  Widget _sectionHeading(IconData icon, String title, String subtitle) => Row(
+    children: [
+      Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: AppColors.primarySoft,
+          borderRadius: BorderRadius.circular(11),
+        ),
+        child: Icon(icon, size: 18, color: const Color(0xFF946900)),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _mealPicker() => Wrap(
+    spacing: 7,
+    runSpacing: 2,
+    children: [
+      for (final option in _mealOptions)
+        ChoiceChip(
+          selected: _meal == option.$1,
+          showCheckmark: false,
+          avatar: Icon(
+            option.$3,
+            size: 16,
+            color: _meal == option.$1
+                ? _mealIconColor(option.$1)
+                : AppColors.textSecondary,
+          ),
+          label: Text(option.$2),
+          labelStyle: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 11,
+            fontWeight: _meal == option.$1 ? FontWeight.w700 : FontWeight.w500,
+          ),
+          selectedColor: AppColors.primarySoft,
+          backgroundColor: AppColors.surfaceSubtle,
+          side: BorderSide(
+            color: _meal == option.$1 ? AppColors.primary : AppColors.border,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          onSelected: (_) => setState(() => _meal = option.$1),
+        ),
+    ],
+  );
+
+  Widget _foodSearchPanel() => Container(
+    padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceSubtle,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionHeading(
+          Icons.search_rounded,
+          'Cari makanan',
+          'Pilih hasil, atau isi detailnya sendiri di bawah.',
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _query,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _search(),
+                decoration: _entryInputDecoration(
+                  hintText: 'Contoh: nasi goreng',
+                  prefixIcon: Icons.restaurant_rounded,
+                  fillColor: AppColors.surface,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 48,
+              width: 48,
+              child: FilledButton(
+                onPressed: _searching ? null : _search,
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.textPrimary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: const Icon(Icons.search_rounded),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _barcode,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _lookupBarcode(),
+                decoration: _entryInputDecoration(
+                  hintText: 'Masukkan kode barcode',
+                  prefixIcon: Icons.qr_code_2_rounded,
+                  fillColor: AppColors.surface,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 48,
+              child: FilledButton.tonalIcon(
+                onPressed: _searching ? null : _lookupBarcode,
+                icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
+                label: const Text('Cari'),
+                style: FilledButton.styleFrom(
+                  foregroundColor: const Color(0xFF8C6500),
+                  backgroundColor: AppColors.primarySoft,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (_searching) ...[
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: const LinearProgressIndicator(minHeight: 3),
+          ),
+        ],
+        if (_searchError != null) ...[
+          const SizedBox(height: 9),
+          _entryNotice(
+            icon: Icons.info_outline_rounded,
+            message: _searchError!,
+            color: AppColors.danger,
+            background: const Color(0xFFFFEFED),
+          ),
+        ],
+        if (_results.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 170),
+            child: ListView.separated(
+              shrinkWrap: true,
+              itemCount: _results.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 5),
+              itemBuilder: (context, index) {
+                final food = _results[index];
+                final selected =
+                    food.code.isNotEmpty && food.code == _selectedCode;
+                return Material(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(13),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(13),
+                    onTap: () => _selectFood(food),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            selected
+                                ? Icons.check_circle_rounded
+                                : Icons.restaurant_rounded,
+                            size: 19,
+                            color: selected
+                                ? AppColors.success
+                                : const Color(0xFF946900),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  food.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  '${food.brand.isEmpty ? 'Makanan' : food.brand} · '
+                                  '${food.kcal100g == null ? 'kalori tidak tersedia' : '${_formatNumber(food.kcal100g!)} kcal/100 g'}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (selected)
+                            const Text(
+                              'Dipilih',
+                              style: TextStyle(
+                                color: AppColors.success,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final grams = _parseNumber(_grams)!;
@@ -1720,206 +2549,332 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   Widget build(BuildContext context) {
     final editing = widget.entry != null;
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      backgroundColor: Colors.transparent,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: 520,
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+          maxWidth: 500,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      editing ? 'Ubah catatan makanan' : 'Catat makanan',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFCF6),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: AppColors.border),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x221A170F),
+                blurRadius: 24,
+                offset: Offset(0, 10),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!editing) ...[
-                          TextField(
-                            controller: _query,
-                            textInputAction: TextInputAction.search,
-                            onSubmitted: (_) => _search(),
-                            decoration: InputDecoration(
-                              labelText: 'Cari makanan',
-                              suffixIcon: IconButton(
-                                onPressed: _searching ? null : _search,
-                                icon: const Icon(Icons.search),
+            ],
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 10, 12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          editing
+                              ? Icons.edit_note_rounded
+                              : Icons.restaurant_menu_rounded,
+                          color: const Color(0xFF946900),
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              editing
+                                  ? 'Ubah catatan makanan'
+                                  : 'Catat makanan',
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
+                            const SizedBox(height: 2),
+                            Text(
+                              editing
+                                  ? 'Sesuaikan porsi dan detailnya.'
+                                  : 'Cari makanan atau isi detailnya sendiri.',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Tutup',
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: AppColors.border),
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(18, 15, 18, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!editing) ...[
+                            _foodSearchPanel(),
+                            const SizedBox(height: 18),
+                          ],
+                          _sectionHeading(
+                            Icons.wb_sunny_outlined,
+                            'Waktu makan',
+                            'Pilih bagian hari yang paling sesuai.',
+                          ),
+                          const SizedBox(height: 8),
+                          _mealPicker(),
+                          const SizedBox(height: 16),
+                          _sectionHeading(
+                            Icons.restaurant_rounded,
+                            editing ? 'Detail makanan' : 'Isi detail makanan',
+                            'Porsi dan kalori dipakai untuk menghitung total.',
+                          ),
+                          const SizedBox(height: 3),
+                          _validatedTextField(
+                            _name,
+                            'Nama makanan',
+                            hintText: 'Contoh: nasi goreng',
+                            prefixIcon: Icons.lunch_dining_outlined,
+                            minLength: 5,
+                          ),
+                          _validatedTextField(
+                            _brand,
+                            'Merek (opsional)',
+                            hintText: 'Boleh dikosongkan',
+                            prefixIcon: Icons.sell_outlined,
+                            required: false,
                           ),
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
-                                child: TextField(
-                                  controller: _barcode,
-                                  focusNode: _barcodeFocusNode,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                    labelText: 'Atau masukkan barcode',
+                                child: _validatedNumberField(
+                                  _grams,
+                                  'Porsi',
+                                  hintText: '100',
+                                  prefixIcon: Icons.scale_outlined,
+                                  suffixText: 'g',
+                                  minimum: 1,
+                                  maximum: 5000,
+                                  onChanged: (_) => setState(() {}),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: Container(
+                                  height: 56,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceSubtle,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: AppColors.border),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        tooltip: 'Kurangi 25 gram',
+                                        onPressed: () => _adjustGrams(-25),
+                                        visualDensity: VisualDensity.compact,
+                                        icon: const Icon(
+                                          Icons.remove_rounded,
+                                          size: 18,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Tambah 25 gram',
+                                        onPressed: () => _adjustGrams(25),
+                                        visualDensity: VisualDensity.compact,
+                                        icon: const Icon(
+                                          Icons.add_rounded,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-                              IconButton(
-                                tooltip: 'Cari barcode',
-                                onPressed: _searching ? null : _lookupBarcode,
-                                icon: const Icon(Icons.qr_code_scanner),
-                              ),
                             ],
                           ),
-                          if (_searching)
-                            const Padding(
-                              padding: EdgeInsets.all(10),
-                              child: LinearProgressIndicator(),
-                            ),
-                          if (_searchError != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                _searchError!,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                            ),
-                          if (_results.isNotEmpty)
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxHeight: 160),
-                              child: ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: _results.length,
-                                itemBuilder: (context, index) {
-                                  final food = _results[index];
-                                  return ListTile(
-                                    dense: true,
-                                    title: Text(
-                                      food.name,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    subtitle: Text(
-                                      '${food.brand.isEmpty ? 'Makanan' : food.brand} · '
-                                      '${food.kcal100g == null ? 'kalori tidak tersedia' : '${_formatNumber(food.kcal100g!)} kcal/100 g'}',
-                                    ),
-                                    onTap: () => _selectFood(food),
-                                  );
-                                },
-                              ),
-                            ),
-                          const Divider(height: 24),
-                        ],
-                        DropdownButtonFormField<String>(
-                          initialValue: _meal,
-                          decoration: const InputDecoration(
-                            labelText: 'Waktu makan',
+                          _validatedNumberField(
+                            _kcal,
+                            'Kalori per 100 g',
+                            hintText: 'Contoh: 165',
+                            prefixIcon: Icons.local_fire_department_outlined,
+                            suffixText: 'kcal',
+                            minimum: 0,
+                            maximum: 900,
+                            onChanged: (_) => setState(() {}),
                           ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'breakfast',
-                              child: Text('Sarapan'),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 13,
+                              vertical: 11,
                             ),
-                            DropdownMenuItem(
-                              value: 'lunch',
-                              child: Text('Makan siang'),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF6D9),
+                              borderRadius: BorderRadius.circular(15),
                             ),
-                            DropdownMenuItem(
-                              value: 'dinner',
-                              child: Text('Makan malam'),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.local_fire_department_rounded,
+                                  color: Color(0xFF946900),
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 9),
+                                const Expanded(
+                                  child: Text(
+                                    'Perkiraan kalori untuk porsi ini',
+                                    style: TextStyle(
+                                      color: Color(0xFF6E5A2B),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  _portionKcal == null
+                                      ? '— kcal'
+                                      : '${_formatNumber(_portionKcal!)} kcal',
+                                  style: const TextStyle(
+                                    color: Color(0xFF6E4D00),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
                             ),
-                            DropdownMenuItem(
-                              value: 'snack',
-                              child: Text('Camilan'),
+                          ),
+                          const SizedBox(height: 18),
+                          _sectionHeading(
+                            Icons.pie_chart_outline_rounded,
+                            'Info gizi tambahan',
+                            'Nilai per 100 g · semuanya opsional.',
+                          ),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final columns = constraints.maxWidth >= 390
+                                  ? 3
+                                  : 2;
+                              final spacing = 8.0;
+                              final fieldWidth =
+                                  (constraints.maxWidth -
+                                      spacing * (columns - 1)) /
+                                  columns;
+                              return Wrap(
+                                spacing: spacing,
+                                runSpacing: 0,
+                                children: [
+                                  SizedBox(
+                                    width: fieldWidth,
+                                    child: _validatedNumberField(
+                                      _protein,
+                                      'Protein (g)',
+                                      required: false,
+                                      maximum: 100,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: fieldWidth,
+                                    child: _validatedNumberField(
+                                      _carbs,
+                                      'Karbo (g)',
+                                      required: false,
+                                      maximum: 100,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: fieldWidth,
+                                    child: _validatedNumberField(
+                                      _fat,
+                                      'Lemak (g)',
+                                      required: false,
+                                      maximum: 100,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          if (_error != null) ...[
+                            const SizedBox(height: 12),
+                            _entryNotice(
+                              icon: Icons.info_outline_rounded,
+                              message: _error!,
+                              color: AppColors.danger,
+                              background: const Color(0xFFFFEFED),
                             ),
                           ],
-                          onChanged: (value) {
-                            if (value != null) setState(() => _meal = value);
-                          },
-                        ),
-                        _validatedTextField(
-                          _name,
-                          'Nama makanan',
-                          minLength: 5,
-                        ),
-                        _validatedTextField(
-                          _brand,
-                          'Merek (opsional)',
-                          required: false,
-                        ),
-                        _validatedNumberField(
-                          _grams,
-                          'Porsi (gram)',
-                          minimum: 1,
-                          maximum: 5000,
-                        ),
-                        _validatedNumberField(
-                          _kcal,
-                          'Kalori per 100 g',
-                          minimum: 0,
-                          maximum: 900,
-                        ),
-                        _validatedNumberField(
-                          _protein,
-                          'Protein per 100 g (opsional)',
-                          required: false,
-                          maximum: 100,
-                        ),
-                        _validatedNumberField(
-                          _carbs,
-                          'Karbohidrat per 100 g (opsional)',
-                          required: false,
-                          maximum: 100,
-                        ),
-                        _validatedNumberField(
-                          _fat,
-                          'Lemak per 100 g (opsional)',
-                          required: false,
-                          maximum: 100,
-                        ),
-                        if (_error != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            _error!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Batal'),
+                const Divider(height: 1, color: AppColors.border),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Bisa diubah lagi kapan saja.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Batal'),
+                      ),
+                      const SizedBox(width: 6),
+                      FilledButton.icon(
+                        onPressed: _save,
+                        icon: const Icon(Icons.check_rounded, size: 18),
+                        label: const Text('Simpan'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: AppColors.textPrimary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 13,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _save,
-                    child: Text(editing ? 'Simpan perubahan' : 'Simpan'),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1927,25 +2882,22 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   }
 }
 
-Widget _numberField(TextEditingController controller, String label) => Padding(
-  padding: const EdgeInsets.only(top: 10),
-  child: TextField(
-    controller: controller,
-    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    decoration: InputDecoration(labelText: label),
-  ),
-);
-
 Widget _validatedTextField(
   TextEditingController controller,
   String label, {
   bool required = true,
   int minLength = 1,
+  String? hintText,
+  IconData? prefixIcon,
 }) => Padding(
   padding: const EdgeInsets.only(top: 10),
   child: TextFormField(
     controller: controller,
-    decoration: InputDecoration(labelText: label),
+    decoration: _entryInputDecoration(
+      labelText: label,
+      hintText: hintText,
+      prefixIcon: prefixIcon,
+    ),
     validator: (value) {
       final text = value?.trim() ?? '';
       if (!required && text.isEmpty) return null;
@@ -1963,12 +2915,22 @@ Widget _validatedNumberField(
   bool required = true,
   double minimum = 0,
   double maximum = 5000,
+  String? hintText,
+  String? suffixText,
+  IconData? prefixIcon,
+  ValueChanged<String>? onChanged,
 }) => Padding(
   padding: const EdgeInsets.only(top: 10),
   child: TextFormField(
     controller: controller,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-    decoration: InputDecoration(labelText: label),
+    onChanged: onChanged,
+    decoration: _entryInputDecoration(
+      labelText: label,
+      hintText: hintText,
+      suffixText: suffixText,
+      prefixIcon: prefixIcon,
+    ),
     validator: (value) {
       final text = value?.trim() ?? '';
       if (!required && text.isEmpty) return null;
@@ -1979,6 +2941,58 @@ Widget _validatedNumberField(
       }
       return null;
     },
+  ),
+);
+
+InputDecoration _entryInputDecoration({
+  String? labelText,
+  String? hintText,
+  String? suffixText,
+  IconData? prefixIcon,
+  Color? fillColor,
+}) {
+  final border = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: const BorderSide(color: AppColors.border),
+  );
+  return InputDecoration(
+    labelText: labelText,
+    hintText: hintText,
+    suffixText: suffixText,
+    prefixIcon: prefixIcon == null
+        ? null
+        : Icon(prefixIcon, size: 18, color: AppColors.textSecondary),
+    filled: true,
+    fillColor: fillColor ?? AppColors.surfaceSubtle,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: border,
+    enabledBorder: border,
+    focusedBorder: border.copyWith(
+      borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+    ),
+  );
+}
+
+Widget _entryNotice({
+  required IconData icon,
+  required String message,
+  required Color color,
+  required Color background,
+}) => Container(
+  padding: const EdgeInsets.all(10),
+  decoration: BoxDecoration(
+    color: background,
+    borderRadius: BorderRadius.circular(13),
+  ),
+  child: Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, color: color, size: 18),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(message, style: TextStyle(color: color, fontSize: 11)),
+      ),
+    ],
   ),
 );
 
