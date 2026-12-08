@@ -20,6 +20,7 @@ class IsiPiringkuCard extends StatelessWidget {
       child: InkWell(
         onTap: () {
           HapticFeedback.mediumImpact();
+          if (BottomNavBar.redirectGuestToLogin(context)) return;
           BottomNavBar.navigateToTab(context, const PortionPage());
         },
         child: Padding(

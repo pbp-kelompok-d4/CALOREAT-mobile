@@ -27,7 +27,7 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 
-  /// Guests can browse Home, Catalog, Portion and Reviews
+  /// Guests can browse Home, Catalog and Reviews.
   void _continueAsGuest() {
     if (Navigator.canPop(context)) {
       Navigator.pop(context);
