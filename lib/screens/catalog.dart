@@ -565,17 +565,29 @@ class _CatalogPageState extends State<CatalogPage> {
                   horizontal: 16,
                   vertical: 8,
                 ),
-                sliver: SliverGrid(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    mainAxisExtent: cardExtent,
-                  ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) => _buildFoodCard(_foods[index]),
-                    childCount: _foods.length,
-                  ),
+                sliver: SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    const spacing = 12.0;
+                    const minCardWidth = 250.0;
+                    final columns =
+                        ((constraints.crossAxisExtent + spacing) /
+                                (minCardWidth + spacing))
+                            .floor()
+                            .clamp(2, 4)
+                            .toInt();
+                    return SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisSpacing: spacing,
+                        crossAxisSpacing: spacing,
+                        mainAxisExtent: cardExtent,
+                      ),
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) => _buildFoodCard(_foods[index]),
+                        childCount: _foods.length,
+                      ),
+                    );
+                  },
                 ),
               ),
               SliverToBoxAdapter(
