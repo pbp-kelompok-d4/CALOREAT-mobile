@@ -6,6 +6,7 @@ import 'package:caloreat_mobile/models/portion_guide.dart';
 import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/models/catalog_food.dart';
 import 'package:caloreat_mobile/models/user.dart';
+import 'package:hive_ce/hive_ce.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
 class ApiException implements Exception {
@@ -104,27 +105,44 @@ class ApiClient {
     return decoded['token'];
   }
 
+  static const Duration _requestTimeout = Duration(seconds: 15);
+
   // Review model
   Future<List<Review>> getReviews({String? token}) async {
-    final response = await _client
-        .get(
-          _uri('/api/v1/reviews/'),
-          headers: {
-            'Accept': 'application/json',
-            if (token != null && token.isNotEmpty)
-              'Authorization': 'Token $token',
-          },
-        )
-        .timeout(_requestTimeout);
-    _ensureSuccess(response);
+    try {
+      final response = await _client
+          .get(
+            _uri('/api/v1/reviews/'),
+            headers: {
+              'Accept': 'application/json',
+              if (token != null && token.isNotEmpty)
+                'Authorization': 'Token $token',
+            },
+          )
+          .timeout(_requestTimeout);
+      _ensureSuccess(response);
 
-    final decoded = jsonDecode(response.body) as List<dynamic>;
-    return decoded
-        .map((item) => Review.fromJson(item as Map<String, dynamic>))
-        .toList();
+      final decoded = jsonDecode(response.body) as List<dynamic>;
+      final reviews = decoded
+          .map((item) => Review.fromJson(item as Map<String, dynamic>))
+          .toList();
+
+      if (Hive.isBoxOpen('reviewBox')) {
+        final box = Hive.box<Review>('reviewBox');
+        await box.clear();
+        await box.addAll(reviews);
+      }
+      return reviews;
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      if (Hive.isBoxOpen('reviewBox')) {
+        final cached = Hive.box<Review>('reviewBox').values.toList();
+        if (cached.isNotEmpty) return cached;
+      }
+      rethrow;
+    }
   }
-
-  static const Duration _requestTimeout = Duration(seconds: 15);
 
   Future<Review> createReview(Review review, {required String token}) async {
     final response = await _client

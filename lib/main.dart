@@ -1,6 +1,9 @@
+import 'package:caloreat_mobile/hive/hive_registrar.g.dart';
+import 'package:caloreat_mobile/models/review.dart';
 import 'package:caloreat_mobile/services/api_client.dart';
 import 'package:caloreat_mobile/services/calorie_api_client.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
@@ -33,7 +36,12 @@ class AppColors {
   static const Color danger = Color(0xFFDC2626);
 }
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  Hive.registerAdapters();
+  await Hive.openBox<Review>('reviewBox');
+
   runApp(MyApp(apiClient: ApiClient()));
 }
 
