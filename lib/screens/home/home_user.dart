@@ -55,14 +55,8 @@ class _MyHomePageUserState extends State<MyHomePageUser> {
     }
   }
 
-  Future<void> _openCalorieTracker() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const CaloriePage()),
-    );
-    if (mounted) {
-      _reload();
-    }
+  void _openCalorieTracker() {
+    BottomNavBar.navigateToTab(context, const CaloriePage());
   }
 
   @override

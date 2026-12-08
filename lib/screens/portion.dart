@@ -377,8 +377,14 @@ class _PortionPageState extends State<PortionPage> {
   }
 
   void _openPersonalization() {
-    final page = _authToken == null ? const AuthPage() : const CaloriePage();
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (_authToken == null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const AuthPage()),
+      );
+      return;
+    }
+    BottomNavBar.navigateToTab(context, const CaloriePage());
   }
 
   Widget _buildMealFilters() {

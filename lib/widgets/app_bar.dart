@@ -18,6 +18,7 @@ class AppBars extends StatelessWidget implements PreferredSizeWidget {
     final auth = context.watch<AuthState>();
 
     return AppBar(
+      automaticallyImplyLeading: false,
       toolbarHeight: 80,
       title: Transform.translate(
         offset: const Offset(0, 1),

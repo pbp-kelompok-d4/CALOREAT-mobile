@@ -1,5 +1,6 @@
 import 'package:caloreat_mobile/main.dart';
 import 'package:caloreat_mobile/screens/catalog.dart';
+import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,11 +25,9 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
   void _submit(String value) {
     final query = value.trim();
     FocusScope.of(context).unfocus();
-    Navigator.push(
+    BottomNavBar.navigateToTab(
       context,
-      MaterialPageRoute(
-        builder: (_) => CatalogPage(initialQuery: query.isEmpty ? null : query),
-      ),
+      CatalogPage(initialQuery: query.isEmpty ? null : query),
     );
   }
 
