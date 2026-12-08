@@ -51,7 +51,9 @@ class _CaloriePageState extends State<CaloriePage> {
   }
 
   void _reload() {
-    setState(() => _snapshotFuture = _loadSnapshot());
+    setState(() {
+      _snapshotFuture = _loadSnapshot();
+    });
   }
 
   void _moveDate(int days) {
@@ -201,7 +203,9 @@ class _CaloriePageState extends State<CaloriePage> {
                 return RefreshIndicator(
                   onRefresh: () async {
                     final future = _loadSnapshot();
-                    setState(() => _snapshotFuture = future);
+                    setState(() {
+                      _snapshotFuture = future;
+                    });
                     try {
                       await future;
                     } catch (_) {
@@ -688,7 +692,6 @@ class _NutritionNeedsCard extends StatelessWidget {
           ),
           if (profile.complete)
             Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _NeedValue(label: 'BMR', value: profile.bmr),
                 const SizedBox(width: 8),
@@ -1883,7 +1886,8 @@ Widget _validatedNumberField(
     validator: (value) {
       final text = value?.trim() ?? '';
       if (!required && text.isEmpty) return null;
-      final number = double.tryParse(text.replaceAll(',', '.'));
+      final normalized = text.replaceAll(',', '.');
+      final number = double.tryParse(normalized);
       if (number == null || number < minimum || number > maximum) {
         return 'Masukkan angka $minimum–$maximum.';
       }

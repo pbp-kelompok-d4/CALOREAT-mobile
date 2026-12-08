@@ -41,7 +41,19 @@ class CalorieApiClient {
       final body = jsonDecode(response.body);
       if (body is Map<String, dynamic>) {
         final detail = body['detail'] ?? body['error'];
-        if (detail != null) message = detail.toString();
+        if (detail != null) {
+          message = detail.toString();
+        } else if (body.isNotEmpty) {
+          message = body.entries
+              .map((entry) {
+                final value = entry.value;
+                final description = value is List
+                    ? value.join(' ')
+                    : value.toString();
+                return '${entry.key}: $description';
+              })
+              .join('; ');
+        }
       }
     } catch (_) {
       if (response.body.isNotEmpty) message = response.body;
