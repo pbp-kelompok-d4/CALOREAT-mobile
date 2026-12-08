@@ -101,93 +101,13 @@ class _WelcomeIllustration extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: size * .91,
-                  height: size * .91,
-                  decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
-                    borderRadius: BorderRadius.circular(size * .34),
-                  ),
-                ),
-                Positioned(
-                  top: size * .07,
-                  right: size * .08,
-                  child: _foodBubble(
-                    Icons.eco_rounded,
-                    AppColors.success,
-                    AppColors.successSoft,
-                    size * .19,
-                  ),
-                ),
-                Positioned(
-                  bottom: size * .1,
-                  left: size * .02,
-                  child: _foodBubble(
-                    Icons.grain_rounded,
-                    AppColors.primaryDark,
-                    AppColors.surface,
-                    size * .2,
-                  ),
-                ),
-                Positioned(
-                  bottom: size * .12,
-                  right: size * .03,
-                  child: _foodBubble(
-                    Icons.restaurant_rounded,
-                    AppColors.protein,
-                    const Color(0xFFFFEEEA),
-                    size * .18,
-                  ),
-                ),
-                Container(
-                  width: size * .61,
-                  height: size * .61,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.border, width: 5),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 24,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  padding: EdgeInsets.all(size * .045),
-                  child: Image.asset('assets/image/logo_caloreat.png'),
-                ),
-                Positioned(
-                  top: size * .2,
-                  left: size * .05,
-                  child: Icon(
-                    Icons.auto_awesome_rounded,
-                    color: AppColors.primary,
-                    size: size * .11,
-                  ),
-                ),
-              ],
+            child: Image.asset(
+              'assets/image/welcome_meal.png',
+              fit: BoxFit.contain,
             ),
           ),
         );
       },
-    );
-  }
-
-  Widget _foodBubble(
-    IconData icon,
-    Color foreground,
-    Color background,
-    double size,
-  ) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
-      child: Icon(icon, color: foreground, size: size * .5),
     );
   }
 }
