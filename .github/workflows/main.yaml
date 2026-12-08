@@ -29,6 +29,36 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart run build_runner build --delete-conflicting-outputs
+      - name: Cache Android NDK 28.2.13676358
+        id: android-ndk-cache
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: android-ndk-28.2.13676358-${{ runner.os }}
+      - name: Install Android NDK with retries
+        if: steps.android-ndk-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          ndk_dir="$ANDROID_HOME/ndk/28.2.13676358"
+          is_ndk_installed() {
+            test -f "$ndk_dir/source.properties" &&
+              grep -q '^Pkg.Revision = 28.2.13676358$' "$ndk_dir/source.properties"
+          }
+          if is_ndk_installed; then
+            exit 0
+          fi
+          for attempt in 1 2 3; do
+            if "$sdkmanager" --install "ndk;28.2.13676358"; then
+              exit 0
+            fi
+            if is_ndk_installed; then
+              exit 0
+            fi
+            rm -rf "$ndk_dir"
+            sleep "$((attempt * 10))"
+          done
+          exit 1
       - run: flutter build apk --release --dart-define=API_BASE_URL=https://muhammad-fachri54-caloreat.pws.cs.ui.ac.id
       - uses: actions/upload-artifact@v4
         with:

@@ -15,7 +15,7 @@ class BottomNavBar extends StatelessWidget {
   const BottomNavBar({super.key, required this.currentIndex, this.onTap});
 
   /// Tabs that need an account.
-  static const Set<int> _guestLockedTabs = {2};
+  static const Set<int> _guestLockedTabs = {2, 3};
 
   static void navigateToTab(BuildContext context, Widget destination) {
     Navigator.pushAndRemoveUntil(
@@ -33,6 +33,15 @@ class BottomNavBar extends StatelessWidget {
     navigateToTab(context, const HomePage());
   }
 
+  static bool redirectGuestToLogin(BuildContext context) {
+    if (context.read<AuthState>().isLoggedIn) return false;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AuthPage(initialIsLogin: true)),
+    );
+    return true;
+  }
+
   void _handleTap(BuildContext context, int index) {
     if (onTap != null) {
       onTap!(index);
@@ -43,12 +52,7 @@ class BottomNavBar extends StatelessWidget {
 
     HapticFeedback.mediumImpact();
 
-    final isGuest = !context.read<AuthState>().isLoggedIn;
-    if (isGuest && _guestLockedTabs.contains(index)) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const AuthPage()),
-      );
+    if (_guestLockedTabs.contains(index) && redirectGuestToLogin(context)) {
       return;
     }
 
