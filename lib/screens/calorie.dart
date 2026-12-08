@@ -226,7 +226,9 @@ class _CaloriePageState extends State<CaloriePage> {
       await future;
       if (!mounted) return;
       await WidgetsBinding.instance.endOfFrame;
-      if (!mounted || _dateKey != date) return;
+      if (!mounted || _dateKey != date || !identical(future, _snapshotFuture)) {
+        return;
+      }
       setState(() {
         _saveOutcomeUncertain = false;
         _saveOutcomeUncertainDate = null;

@@ -156,11 +156,13 @@ class _HomeDateStreakLineState extends State<HomeDateStreakLine>
           return Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '$dateLabel · Loading streak',
-                style: GoogleFonts.outfit(
-                  color: const Color(0xFF756B54),
-                  fontSize: 13,
+              Flexible(
+                child: Text(
+                  '$dateLabel · Loading streak',
+                  style: GoogleFonts.outfit(
+                    color: const Color(0xFF756B54),
+                    fontSize: 13,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
