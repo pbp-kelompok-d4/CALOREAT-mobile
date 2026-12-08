@@ -767,13 +767,65 @@ class _GuideCard extends StatelessWidget {
                     shape: const CircleBorder(),
                     child: PopupMenuButton<String>(
                       tooltip: 'Manage guide',
+                      padding: EdgeInsets.zero,
+                      iconSize: 17,
+                      color: const Color(0xFFFFFCF6),
+                      surfaceTintColor: Colors.transparent,
+                      elevation: 8,
+                      shadowColor: const Color(0x221A170F),
+                      menuPadding: const EdgeInsets.symmetric(vertical: 6),
+                      constraints: const BoxConstraints(
+                        minWidth: 160,
+                        maxWidth: 190,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: const BorderSide(color: Color(0xFFE6E3DA)),
+                      ),
                       onSelected: (action) {
                         if (action == 'edit') onEdit();
                         if (action == 'delete') onDelete();
                       },
                       itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'edit', child: Text('Edit')),
-                        PopupMenuItem(value: 'delete', child: Text('Delete')),
+                        PopupMenuItem(
+                          value: 'edit',
+                          height: 46,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: Color(0xFF946900),
+                              ),
+                              SizedBox(width: 12),
+                              Text(
+                                'Edit',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          height: 46,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: Color(0xFFDC2626),
+                              ),
+                              SizedBox(width: 12),
+                              Text(
+                                'Delete',
+                                style: TextStyle(
+                                  color: Color(0xFFDC2626),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
