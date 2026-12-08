@@ -704,6 +704,14 @@ class _GuideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUri = _resolveGuideImageUri(guide.imageUrl);
+    final vegetablesGrams =
+        guide.personalizedPortions?['vegetables_grams'] ??
+        guide.vegetablesGrams;
+    final proteinGrams =
+        guide.personalizedPortions?['protein_grams'] ?? guide.proteinGrams;
+    final carbohydratesGrams =
+        guide.personalizedPortions?['carbohydrates_grams'] ??
+        guide.carbohydratesGrams;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -795,7 +803,11 @@ class _GuideCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                const _IsiPiringkuCard(),
+                _IsiPiringkuCard(
+                  vegetablesGrams: vegetablesGrams,
+                  proteinGrams: proteinGrams,
+                  carbohydratesGrams: carbohydratesGrams,
+                ),
                 const SizedBox(height: 16),
                 const Text(
                   'SUGGESTED AMOUNTS',
@@ -810,9 +822,7 @@ class _GuideCard extends StatelessWidget {
                 _PortionRecommendation(
                   label: 'Vegetables',
                   description: guide.vegetables,
-                  grams:
-                      guide.personalizedPortions?['vegetables_grams'] ??
-                      guide.vegetablesGrams,
+                  grams: vegetablesGrams,
                   icon: Icons.eco_outlined,
                   color: const Color(0xFF159B62),
                   background: const Color(0xFFE8F7F0),
@@ -821,9 +831,7 @@ class _GuideCard extends StatelessWidget {
                 _PortionRecommendation(
                   label: 'Protein',
                   description: guide.protein,
-                  grams:
-                      guide.personalizedPortions?['protein_grams'] ??
-                      guide.proteinGrams,
+                  grams: proteinGrams,
                   icon: Icons.restaurant_outlined,
                   color: const Color(0xFFE6533A),
                   background: const Color(0xFFFFEFEB),
@@ -832,9 +840,7 @@ class _GuideCard extends StatelessWidget {
                 _PortionRecommendation(
                   label: 'Carbs',
                   description: guide.carbohydrates,
-                  grams:
-                      guide.personalizedPortions?['carbohydrates_grams'] ??
-                      guide.carbohydratesGrams,
+                  grams: carbohydratesGrams,
                   icon: Icons.grain,
                   color: const Color(0xFFC28F00),
                   background: const Color(0xFFFFF3C4),
@@ -973,10 +979,29 @@ class _ImageBadge extends StatelessWidget {
 }
 
 class _IsiPiringkuCard extends StatelessWidget {
-  const _IsiPiringkuCard();
+  const _IsiPiringkuCard({
+    required this.vegetablesGrams,
+    required this.proteinGrams,
+    required this.carbohydratesGrams,
+  });
+
+  final int vegetablesGrams;
+  final int proteinGrams;
+  final int carbohydratesGrams;
 
   @override
   Widget build(BuildContext context) {
+    final portions = [
+      math.max(0, vegetablesGrams),
+      math.max(0, proteinGrams),
+      math.max(0, carbohydratesGrams),
+    ];
+    final plateSlices = _roundedPlateSlices(portions);
+    final shares = plateSlices
+        .map((count) => count / 12)
+        .toList(growable: false);
+    final fractions = plateSlices.map(_formatPlateFraction).toList();
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
@@ -985,18 +1010,18 @@ class _IsiPiringkuCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const SizedBox(
+          SizedBox(
             width: 64,
             height: 64,
-            child: CustomPaint(painter: _PlateDiagramPainter()),
+            child: CustomPaint(painter: _PlateDiagramPainter(shares)),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Isi Piringku Rule',
+                  'Portion guide',
                   style: TextStyle(
                     color: Color(0xFF211F1A),
                     fontSize: 16,
@@ -1005,7 +1030,9 @@ class _IsiPiringkuCard extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Half veggies, a quarter protein, a quarter carbs for sustained energy.',
+                  '${fractions[0]} of the plate for veggies, '
+                  '${fractions[1]} for protein, and ${fractions[2]} for carbs '
+                  'for sustained energy.',
                   style: TextStyle(
                     color: Color(0xFF756B54),
                     fontSize: 13,
@@ -1021,8 +1048,36 @@ class _IsiPiringkuCard extends StatelessWidget {
   }
 }
 
+List<int> _roundedPlateSlices(List<int> portions) {
+  final total = portions.fold<int>(0, (sum, amount) => sum + amount);
+  if (total <= 0) return const [6, 3, 3];
+
+  const divisions = 12;
+  final exact = portions.map((amount) => amount * divisions / total).toList();
+  final slices = exact.map((value) => value.floor()).toList();
+  var remainder = divisions - slices.fold<int>(0, (sum, count) => sum + count);
+  final order = List<int>.generate(portions.length, (index) => index)
+    ..sort((a, b) => (exact[b] - slices[b]).compareTo(exact[a] - slices[a]));
+  for (var index = 0; index < remainder; index++) {
+    slices[order[index % order.length]]++;
+  }
+
+  return slices;
+}
+
+String _formatPlateFraction(int count) {
+  if (count == 0) return '0';
+  const divisions = 12;
+  final divisor = count.gcd(divisions);
+  final numerator = count ~/ divisor;
+  final denominator = divisions ~/ divisor;
+  return numerator == denominator ? 'all' : '$numerator/$denominator';
+}
+
 class _PlateDiagramPainter extends CustomPainter {
-  const _PlateDiagramPainter();
+  const _PlateDiagramPainter(this.shares);
+
+  final List<double> shares;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1034,55 +1089,58 @@ class _PlateDiagramPainter extends CustomPainter {
       radius + 3,
       Paint()..color = const Color(0xFFE4E1D8),
     );
-    canvas.drawCircle(center, radius, Paint()..color = Colors.white);
+    final colors = [
+      const Color(0xFF159B62),
+      const Color(0xFFE6533A),
+      const Color(0xFFF0B400),
+    ];
+    var start = math.pi / 2;
+    for (var index = 0; index < shares.length; index++) {
+      final sweep = shares[index] * math.pi * 2;
+      if (sweep <= 0) continue;
+      final path = Path()
+        ..moveTo(center.dx, center.dy)
+        ..arcTo(circle, start, sweep, false)
+        ..close();
+      canvas.drawPath(path, Paint()..color = colors[index]);
+      start += sweep;
+    }
 
-    canvas.save();
-    canvas.clipPath(Path()..addOval(circle));
-    // Green fills the left half; red and yellow each fill one right quarter.
-    canvas.drawRect(
-      Rect.fromLTRB(
-        center.dx - radius,
-        center.dy - radius,
-        center.dx,
-        center.dy + radius,
-      ),
-      Paint()..color = const Color(0xFF159B62),
-    );
-    canvas.drawRect(
-      Rect.fromLTRB(
-        center.dx,
-        center.dy - radius,
-        center.dx + radius,
-        center.dy,
-      ),
-      Paint()..color = const Color(0xFFE6533A),
-    );
-    canvas.drawRect(
-      Rect.fromLTRB(
-        center.dx,
-        center.dy,
-        center.dx + radius,
-        center.dy + radius,
-      ),
-      Paint()..color = const Color(0xFFF0B400),
-    );
-    canvas.restore();
-
-    // Draw even, straight white dividers after filling the plate.
     final divider = Paint()
       ..color = Colors.white
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.butt;
-    canvas.drawLine(
-      Offset(center.dx, center.dy - radius),
-      Offset(center.dx, center.dy + radius),
-      divider,
+    start = math.pi / 2;
+    for (final share in shares) {
+      if (share > 0) {
+        canvas.drawLine(
+          center,
+          Offset(
+            center.dx + radius * math.cos(start),
+            center.dy + radius * math.sin(start),
+          ),
+          divider,
+        );
+      }
+      start += share * math.pi * 2;
+    }
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = const Color(0xFFE4E1D8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
     );
-    canvas.drawLine(center, Offset(center.dx + radius, center.dy), divider);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PlateDiagramPainter oldDelegate) =>
+      oldDelegate.shares.length != shares.length ||
+      List<int>.generate(
+        shares.length,
+        (index) => index,
+      ).any((index) => oldDelegate.shares[index] != shares[index]);
 }
 
 class _PersonalizeCard extends StatelessWidget {
