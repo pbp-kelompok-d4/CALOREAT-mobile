@@ -338,7 +338,7 @@ class _PortionPageState extends State<PortionPage> {
           ),
         ),
         const Text(
-          'Balanced Indonesian meals with Isi Piringku.',
+          'Explore balanced meal ideas with portions tailored to your goals.',
           style: TextStyle(color: Color(0xFF756B54), height: 1.4),
         ),
         const SizedBox(height: 14),
