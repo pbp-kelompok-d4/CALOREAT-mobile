@@ -8,9 +8,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class CaloriePage extends StatefulWidget {
-  const CaloriePage({super.key, this.initialMeal});
+  const CaloriePage({
+    super.key,
+    this.initialMeal,
+    this.initialBarcodeLookup = false,
+  });
 
   final String? initialMeal;
+  final bool initialBarcodeLookup;
 
   @override
   State<CaloriePage> createState() => _CaloriePageState();
@@ -28,9 +33,14 @@ class _CaloriePageState extends State<CaloriePage> {
     super.initState();
     _selectedDate = _dateOnlyValue(DateTime.now());
     _snapshotFuture = _loadSnapshot();
-    if (widget.initialMeal != null) {
+    if (widget.initialMeal != null || widget.initialBarcodeLookup) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _addEntry(widget.initialMeal);
+        if (mounted) {
+          _addEntry(
+            meal: widget.initialMeal,
+            focusBarcode: widget.initialBarcodeLookup,
+          );
+        }
       });
     }
   }
@@ -105,10 +115,14 @@ class _CaloriePageState extends State<CaloriePage> {
     }
   }
 
-  Future<void> _addEntry([String? meal]) async {
+  Future<void> _addEntry({String? meal, bool focusBarcode = false}) async {
     final values = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (_) => _EntryEditorDialog(date: _dateKey, initialMeal: meal),
+      builder: (_) => _EntryEditorDialog(
+        date: _dateKey,
+        initialMeal: meal,
+        focusBarcode: focusBarcode,
+      ),
     );
     if (values == null || !mounted) return;
     final token = context.read<AuthState>().token;
@@ -229,7 +243,7 @@ class _CaloriePageState extends State<CaloriePage> {
                         _moveDate(value.difference(_selectedDate).inDays),
                     onPickDate: _pickDate,
                     onEditProfile: () => _editProfile(data.profile),
-                    onAddEntry: (meal) => _addEntry(meal),
+                    onAddEntry: (meal) => _addEntry(meal: meal),
                     onEditEntry: _editEntry,
                     onDeleteEntry: _deleteEntry,
                   ),
@@ -1473,10 +1487,16 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
 }
 
 class _EntryEditorDialog extends StatefulWidget {
-  const _EntryEditorDialog({required this.date, this.entry, this.initialMeal});
+  const _EntryEditorDialog({
+    required this.date,
+    this.entry,
+    this.initialMeal,
+    this.focusBarcode = false,
+  });
   final String date;
   final CalorieEntry? entry;
   final String? initialMeal;
+  final bool focusBarcode;
 
   @override
   State<_EntryEditorDialog> createState() => _EntryEditorDialogState();
@@ -1487,6 +1507,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _query = TextEditingController();
   late final TextEditingController _barcode = TextEditingController();
+  final _barcodeFocusNode = FocusNode();
   late final TextEditingController _name = TextEditingController(
     text: widget.entry?.name ?? '',
   );
@@ -1522,6 +1543,11 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
     _meal = widget.entry?.meal ?? widget.initialMeal ?? _suggestedMeal();
     _selectedCode = widget.entry?.offCode ?? '';
     _nutriscore = widget.entry?.nutriscore ?? '';
+    if (widget.focusBarcode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _barcodeFocusNode.requestFocus();
+      });
+    }
   }
 
   @override
@@ -1539,6 +1565,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
     ]) {
       controller.dispose();
     }
+    _barcodeFocusNode.dispose();
     super.dispose();
   }
 
@@ -1690,6 +1717,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                               Expanded(
                                 child: TextField(
                                   controller: _barcode,
+                                  focusNode: _barcodeFocusNode,
                                   keyboardType: TextInputType.number,
                                   decoration: const InputDecoration(
                                     labelText: 'Atau masukkan barcode',
