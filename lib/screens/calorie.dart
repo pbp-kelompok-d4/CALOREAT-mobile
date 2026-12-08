@@ -12,10 +12,12 @@ class CaloriePage extends StatefulWidget {
     super.key,
     this.initialMeal,
     this.initialBarcodeLookup = false,
+    this.openProfileEditorOnStart = false,
   });
 
   final String? initialMeal;
   final bool initialBarcodeLookup;
+  final bool openProfileEditorOnStart;
 
   @override
   State<CaloriePage> createState() => _CaloriePageState();
@@ -26,6 +28,7 @@ class _CaloriePageState extends State<CaloriePage> {
   late DateTime _selectedDate;
   late Future<_CalorieSnapshot> _snapshotFuture;
   late bool _pendingInitialEntry;
+  late bool _pendingInitialProfileEditor;
   bool _saveOutcomeUncertain = false;
   String? _saveOutcomeUncertainDate;
 
@@ -38,9 +41,15 @@ class _CaloriePageState extends State<CaloriePage> {
     _snapshotFuture = _loadSnapshot();
     _pendingInitialEntry =
         widget.initialMeal != null || widget.initialBarcodeLookup;
+    _pendingInitialProfileEditor = widget.openProfileEditorOnStart;
     if (_pendingInitialEntry) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _openInitialEntryWhenLoaded();
+      });
+    }
+    if (_pendingInitialProfileEditor) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _openInitialProfileEditorWhenLoaded();
       });
     }
   }
@@ -55,6 +64,16 @@ class _CaloriePageState extends State<CaloriePage> {
         meal: widget.initialMeal,
         focusBarcode: widget.initialBarcodeLookup,
       );
+    }, onError: (_) {});
+  }
+
+  void _openInitialProfileEditorWhenLoaded() {
+    if (!_pendingInitialProfileEditor) return;
+    final future = _snapshotFuture;
+    future.then((snapshot) {
+      if (!mounted || !_pendingInitialProfileEditor) return;
+      _pendingInitialProfileEditor = false;
+      _editProfile(snapshot.profile);
     }, onError: (_) {});
   }
 
@@ -86,6 +105,7 @@ class _CaloriePageState extends State<CaloriePage> {
       _snapshotFuture = _loadSnapshot();
     });
     _openInitialEntryWhenLoaded();
+    _openInitialProfileEditorWhenLoaded();
   }
 
   void _moveDate(int days) {
