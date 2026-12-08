@@ -7,7 +7,7 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
-import 'package:caloreat_mobile/screens/welcome.dart';
+import 'package:caloreat_mobile/screens/startup_splash.dart';
 
 class AppColors {
   static const Color background = Color(0xFFFAF9F6);
@@ -38,6 +38,16 @@ class AppColors {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final initialization = _initializeLocalStorage();
+  final startupFuture = Future.wait<void>([
+    initialization,
+    Future<void>.delayed(const Duration(milliseconds: 2500)),
+  ]);
+
+  runApp(MyApp(apiClient: ApiClient(), startupFuture: startupFuture));
+}
+
+Future<void> _initializeLocalStorage() async {
   try {
     await Hive.initFlutter();
     Hive.registerAdapters();
@@ -50,14 +60,17 @@ Future<void> main() async {
   } catch (e) {
     debugPrint('Hive init failed, continuing without offline cache: $e');
   }
-
-  runApp(MyApp(apiClient: ApiClient()));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.apiClient});
+  const MyApp({
+    super.key,
+    required this.apiClient,
+    required this.startupFuture,
+  });
 
   final ApiClient apiClient;
+  final Future<List<void>> startupFuture;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +105,7 @@ class MyApp extends StatelessWidget {
             bodySmall: TextStyle(color: AppColors.textSecondary),
           ),
         ),
-        home: const WelcomePage(),
+        home: StartupSplash(startupFuture: startupFuture),
       ),
     );
   }
