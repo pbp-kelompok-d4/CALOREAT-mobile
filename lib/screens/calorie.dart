@@ -8,7 +8,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class CaloriePage extends StatefulWidget {
-  const CaloriePage({super.key});
+  const CaloriePage({
+    super.key,
+    this.initialMeal,
+    this.initialBarcodeLookup = false,
+  });
+
+  final String? initialMeal;
+  final bool initialBarcodeLookup;
 
   @override
   State<CaloriePage> createState() => _CaloriePageState();
@@ -18,6 +25,9 @@ class _CaloriePageState extends State<CaloriePage> {
   final _api = CalorieApiClient();
   late DateTime _selectedDate;
   late Future<_CalorieSnapshot> _snapshotFuture;
+  late bool _pendingInitialEntry;
+  bool _saveOutcomeUncertain = false;
+  String? _saveOutcomeUncertainDate;
 
   String get _dateKey => _dateOnly(_selectedDate);
 
@@ -26,9 +36,30 @@ class _CaloriePageState extends State<CaloriePage> {
     super.initState();
     _selectedDate = _dateOnlyValue(DateTime.now());
     _snapshotFuture = _loadSnapshot();
+    _pendingInitialEntry =
+        widget.initialMeal != null || widget.initialBarcodeLookup;
+    if (_pendingInitialEntry) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _openInitialEntryWhenLoaded();
+      });
+    }
   }
 
-  Future<_CalorieSnapshot> _loadSnapshot() async {
+  void _openInitialEntryWhenLoaded() {
+    if (!_pendingInitialEntry) return;
+    final future = _snapshotFuture;
+    future.then((_) {
+      if (!mounted || !_pendingInitialEntry) return;
+      _pendingInitialEntry = false;
+      _addEntry(
+        meal: widget.initialMeal,
+        focusBarcode: widget.initialBarcodeLookup,
+      );
+    }, onError: (_) {});
+  }
+
+  Future<_CalorieSnapshot> _loadSnapshot({String? date}) async {
+    final snapshotDate = date ?? _dateKey;
     final token = context.read<AuthState>().token;
     if (token == null || token.isEmpty) {
       throw const CalorieApiException(
@@ -38,9 +69,9 @@ class _CaloriePageState extends State<CaloriePage> {
     }
     final results = await Future.wait<Object>([
       _api.getProfile(token),
-      _api.getSummary(token, _dateKey),
-      _api.getEntries(token, _dateKey),
-      _api.getWeekSummary(token, _dateKey),
+      _api.getSummary(token, snapshotDate),
+      _api.getEntries(token, snapshotDate),
+      _api.getWeekSummary(token, snapshotDate),
     ]);
     return _CalorieSnapshot(
       profile: results[0] as CalorieProfile,
@@ -54,6 +85,7 @@ class _CaloriePageState extends State<CaloriePage> {
     setState(() {
       _snapshotFuture = _loadSnapshot();
     });
+    _openInitialEntryWhenLoaded();
   }
 
   void _moveDate(int days) {
@@ -98,10 +130,19 @@ class _CaloriePageState extends State<CaloriePage> {
     }
   }
 
-  Future<void> _addEntry([String? meal]) async {
+  Future<void> _addEntry({String? meal, bool focusBarcode = false}) async {
+    if (_saveOutcomeUncertain) {
+      await _reconcileUncertainSave();
+      return;
+    }
+    final submittedDate = _dateKey;
     final values = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (_) => _EntryEditorDialog(date: _dateKey, initialMeal: meal),
+      builder: (_) => _EntryEditorDialog(
+        date: submittedDate,
+        initialMeal: meal,
+        focusBarcode: focusBarcode,
+      ),
     );
     if (values == null || !mounted) return;
     final token = context.read<AuthState>().token;
@@ -113,7 +154,9 @@ class _CaloriePageState extends State<CaloriePage> {
       _message('Makanan berhasil dicatat.');
     } catch (error) {
       if (!mounted) return;
-      _message('Catatan belum tersimpan: $error');
+      _saveOutcomeUncertain = true;
+      _saveOutcomeUncertainDate = submittedDate;
+      await _reconcileUncertainSave();
     }
   }
 
@@ -172,6 +215,34 @@ class _CaloriePageState extends State<CaloriePage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
 
+  Future<void> _reconcileUncertainSave() async {
+    final date = _saveOutcomeUncertainDate ?? _dateKey;
+    final future = _loadSnapshot(date: date);
+    setState(() {
+      _selectedDate = _dateOnlyValue(DateTime.parse(date));
+      _snapshotFuture = future;
+    });
+    try {
+      await future;
+      if (!mounted) return;
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || _dateKey != date || !identical(future, _snapshotFuture)) {
+        return;
+      }
+      setState(() {
+        _saveOutcomeUncertain = false;
+        _saveOutcomeUncertainDate = null;
+      });
+      _message(
+        'Tracker refreshed for $date. Check the meal list before retrying.',
+      );
+    } catch (_) {
+      if (mounted) {
+        _message('Save status is unknown. Refresh and check before retrying.');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final token = context.watch<AuthState>().token;
@@ -181,6 +252,7 @@ class _CaloriePageState extends State<CaloriePage> {
       body: token == null
           ? _SignInRequired()
           : FutureBuilder<_CalorieSnapshot>(
+              key: ValueKey(_dateKey),
               future: _snapshotFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&
@@ -222,7 +294,7 @@ class _CaloriePageState extends State<CaloriePage> {
                         _moveDate(value.difference(_selectedDate).inDays),
                     onPickDate: _pickDate,
                     onEditProfile: () => _editProfile(data.profile),
-                    onAddEntry: (meal) => _addEntry(meal),
+                    onAddEntry: (meal) => _addEntry(meal: meal),
                     onEditEntry: _editEntry,
                     onDeleteEntry: _deleteEntry,
                   ),
@@ -1466,10 +1538,16 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
 }
 
 class _EntryEditorDialog extends StatefulWidget {
-  const _EntryEditorDialog({required this.date, this.entry, this.initialMeal});
+  const _EntryEditorDialog({
+    required this.date,
+    this.entry,
+    this.initialMeal,
+    this.focusBarcode = false,
+  });
   final String date;
   final CalorieEntry? entry;
   final String? initialMeal;
+  final bool focusBarcode;
 
   @override
   State<_EntryEditorDialog> createState() => _EntryEditorDialogState();
@@ -1480,6 +1558,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _query = TextEditingController();
   late final TextEditingController _barcode = TextEditingController();
+  final _barcodeFocusNode = FocusNode();
   late final TextEditingController _name = TextEditingController(
     text: widget.entry?.name ?? '',
   );
@@ -1515,6 +1594,11 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
     _meal = widget.entry?.meal ?? widget.initialMeal ?? _suggestedMeal();
     _selectedCode = widget.entry?.offCode ?? '';
     _nutriscore = widget.entry?.nutriscore ?? '';
+    if (widget.focusBarcode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _barcodeFocusNode.requestFocus();
+      });
+    }
   }
 
   @override
@@ -1532,6 +1616,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
     ]) {
       controller.dispose();
     }
+    _barcodeFocusNode.dispose();
     super.dispose();
   }
 
@@ -1683,6 +1768,7 @@ class _EntryEditorDialogState extends State<_EntryEditorDialog> {
                               Expanded(
                                 child: TextField(
                                   controller: _barcode,
+                                  focusNode: _barcodeFocusNode,
                                   keyboardType: TextInputType.number,
                                   decoration: const InputDecoration(
                                     labelText: 'Atau masukkan barcode',

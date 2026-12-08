@@ -5,8 +5,10 @@ import 'package:caloreat_mobile/widgets/bottom_navbar.dart';
 import 'package:caloreat_mobile/widgets/home/calorie_hero_card.dart';
 import 'package:caloreat_mobile/widgets/home/community_reviews_card.dart';
 import 'package:caloreat_mobile/widgets/home/guest_hero_card.dart';
+import 'package:caloreat_mobile/widgets/home/home_date_streak_line.dart';
 import 'package:caloreat_mobile/widgets/home/home_search_bar.dart';
 import 'package:caloreat_mobile/widgets/home/portion_card.dart';
+import 'package:caloreat_mobile/widgets/home/today_meals_card.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -20,7 +22,7 @@ class HomePage extends StatelessWidget {
     final isLoggedIn = auth.isLoggedIn;
     final name = auth.user?.name.trim() ?? '';
     final title = isLoggedIn
-        ? (name.isEmpty ? 'Hello' : 'Hello, $name')
+        ? (name.isEmpty ? 'Hello!' : 'Hello, $name!')
         : 'Welcome to Caloreat';
 
     return Scaffold(
@@ -43,7 +45,10 @@ class HomePage extends StatelessWidget {
                       fontSize: 36,
                     ),
                   ),
-                  if (!isLoggedIn) ...[
+                  if (isLoggedIn) ...[
+                    const SizedBox(height: 2),
+                    const HomeDateStreakLine(),
+                  ] else ...[
                     const SizedBox(height: 2),
                     Text(
                       'Explore healthy food & balanced portions',
@@ -62,6 +67,10 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 24),
             const HomeSearchBar(),
             const SizedBox(height: 15),
+            if (isLoggedIn) ...[
+              const TodayMealsCard(),
+              const SizedBox(height: 15),
+            ],
             const IsiPiringkuCard(),
             const SizedBox(height: 15),
             const CommunityReviewsCard(),
