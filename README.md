@@ -179,3 +179,29 @@ API Documentation (swagger): https://muhammad-fachri54-caloreat.pws.cs.ui.ac.id/
 Aplikasi CALOREAT Mobile terintegrasi dengan situs web CALOREAT yang di-deploy pada PWS (https://muhammad-fachri54-caloreat.pws.cs.ui.ac.id) melalui web service berbasis Django REST Framework (DRF). Komunikasi antara client Flutter dan backend Django berlangsung melalui protokol HTTP dengan pertukaran data berformat JSON, sehingga aplikasi mobile dan web berbagi satu basis data yang sama.
 
 Saat pengguna berinteraksi di aplikasi mobile, Flutter mengirimkan request GET untuk mengambil data atau POST/PUT/PATCH/DELETE untuk mengirim perubahan data beserta sesi autentikasi. Di sisi backend, DRF memvalidasi request menggunakan serializer dan memeriksa hak akses melalui permission sebelum memproses data pada basis data, lalu mengembalikan respons JSON yang di-parse oleh Flutter ke dalam model Dart untuk ditampilkan ke UI.
+
+## AI Disclosure
+
+Dalam pengembangan **CALOREAT**, kelompok kami memanfaatkan AI secara bertanggung jawab sebagai alat bantu. Seluruh arsitektur, logika bisnis, integrasi antar-modul, dan pengujian akhir tetap diverifikasi serta dikendalikan penuh oleh anggota kelompok kami masing-masing.
+
+### 1. Model dan Tools AI yang Digunakan
+- **ChatGPT Luna 6**
+- **Claude Opus 5.5**
+- **Gemini 4 Neon** 
+
+### 2. Tujuan Penggunaan
+- **Interaktivitas Klien:** Membantu pembuatan JavaScript untuk menambah interaktivitas program kami.
+- **Pembuatan Unit Test:** Mempercepat pembuatan unit test..
+- **Styling & Responsivitas:** Membantu penyesuaian Layout CSS, dark theme, serta integrasi Tailwind CSS pada proyek kami.
+
+### 3. Strategi Prompting
+- **Context-First Prompting:** Kami selalu menyertakan konteks kode aktual dan deskripsi projek secara umum (`AGENT.md`) sebelum meminta saran implementasi agar kode yang dihasilkan sesuai dengan skema proyek.
+- **Iterative & Modular Prompting:** Alih-alih meminta AI membuat satu halaman penuh sekaligus, kami memecah instruksi menjadi bagian-bagian kecil yang spesifik (contoh: Membuat widget lalu menyimpannya pada file terpisah sebelum digabungkan pada satu keseluruhan screen).
+- **Verification-Driven Prompting:** Setiap kode yang dihasilkan AI langsung dijalankan `flutter analyze` dan `dart format .` untuk memeriksa jika ada kesalahan dan menjaga kerapihan kode.
+
+### 4. Keterbatasan AI
+Selama proses pengembangan, kami menemukan beberapa keterbatasan dari output AI yang harus diperbaiki secara manual:
+- **Membuat kode yang redundant:** AI sering membuat kode yang sebenarnya tidak dibutuhkan sama sekali. Setiap kali AI selesai memberikan jawaban, kami tetap membaca setiap line untuk memastikan kode yang sudah dibuat memang dibutuhkan.
+- **Kemampuan desain yang kurang:** Kemampuan desaign widget hasil buatan AI masih kurang bagus dan tidak menarik untuk dilihat.
+- **Terlalu overcomplicated dalam mengerjakan tugas:** AI cenderung membuat pengerjaan tugas jadi terlalu berbelit-belit dan kompleks, sehingga mengurangi readability. Kami perlu mengarahkan AI untuk menyelesaikannya dengan lebih simpel.
+- **Menggunakan endpoint yang salah:** AI salah dalam menggunakan endpoint API untuk API kami, sehingga kami harus memperbaiki secara manual.
