@@ -20,6 +20,7 @@ Mengusung prinsip Sustainable Living, CALOREAT Mobile tidak hanya berfokus pada 
 
 ## Tautan Penting
 - Link Figma : https://www.figma.com/design/URF88q06htUJHL5Ft8GSpO/Caloreat-Mobile?node-id=0-1&t=6lXdprLIPiPiZoZx-1
+- Promotional Video: https://drive.google.com/file/d/18r57w7tPlM-XRLzqow1eJAsKnB7_8RMs/view?usp=sharing
 
 ## Daftar Modul
 
