@@ -88,6 +88,10 @@ class _ReviewsFormState extends State<ReviewsForm> {
   @override
   Widget build(BuildContext context) {
     context.watch<AppThemeController>();
+    final onPrimaryColor = AppColors.darkMode
+        ? const Color(0xFF211F1A)
+        : AppColors.textPrimary;
+
     return PopScope(
       canPop: !_isSubmitting,
       child: Scaffold(
@@ -105,154 +109,133 @@ class _ReviewsFormState extends State<ReviewsForm> {
           scrolledUnderElevation: 0,
           surfaceTintColor: Colors.transparent,
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(18),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              border: Border.all(color: Theme.of(context).colorScheme.outline),
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Share your experience',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 30,
+        body: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outline,
                     ),
+                    borderRadius: BorderRadius.circular(28),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Tell others what you like about Caloreat or what could be better.',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(fontSize: 16),
-                  ),
-                  const SizedBox(height: 20),
-                  StarRatingPicker(
-                    rating: _rating,
-                    enabled: !_isSubmitting,
-                    onChanged: (value) {
-                      setState(() {
-                        _rating = value;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    enabled: !_isSubmitting,
-                    minLines: 5,
-                    maxLines: null,
-                    maxLength: 500,
-                    keyboardType: TextInputType.multiline,
-                    textAlignVertical: TextAlignVertical.top,
-                    decoration: InputDecoration(
-                      hintText: 'Your review here!',
-                      labelText: 'Your review',
-                      counterText: '${_reviewsContent.length} / 500',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    onChanged: (String value) {
-                      setState(() {
-                        _reviewsContent = value;
-                      });
-                    },
-                    validator: (String? value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Review cannot be empty!';
-                      } else if (value.length > 500) {
-                        return 'Review cannot be that long!';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.resolveWith((
-                            states,
-                          ) {
-                            if (states.contains(WidgetState.disabled)) {
-                              return Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.5);
-                            }
-                            return Theme.of(context).colorScheme.primary;
-                          }),
-                          foregroundColor: WidgetStatePropertyAll(
-                            AppColors.darkMode
-                                ? const Color(0xFF211F1A)
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                        onPressed: _isSubmitting ? null : _submit,
-                        child: _isSubmitting
-                            ? SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.darkMode
-                                      ? const Color(0xFF211F1A)
-                                      : AppColors.textPrimary,
-                                ),
-                              )
-                            : Text(
-                                'Submit Review',
-                                style: TextStyle(
-                                  color: AppColors.darkMode
-                                      ? const Color(0xFF211F1A)
-                                      : AppColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Share your experience',
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 30,
                               ),
-                      ),
-                      const SizedBox(width: 5),
-
-                      ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.resolveWith((
-                            states,
-                          ) {
-                            if (states.contains(WidgetState.disabled)) {
-                              final color = AppColors.darkMode
-                                  ? const Color(0xFFB64040)
-                                  : AppColors.danger;
-                              return color.withValues(alpha: 0.5);
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Tell others what you like about Caloreat or what could be better.',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(fontSize: 16),
+                        ),
+                        const SizedBox(height: 20),
+                        StarRatingPicker(
+                          rating: _rating,
+                          enabled: !_isSubmitting,
+                          onChanged: (value) {
+                            setState(() {
+                              _rating = value;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          enabled: !_isSubmitting,
+                          minLines: 6,
+                          maxLines: null,
+                          maxLength: 500,
+                          keyboardType: TextInputType.multiline,
+                          textAlignVertical: TextAlignVertical.top,
+                          decoration: InputDecoration(
+                            hintText: 'Your review here!',
+                            labelText: 'Your review',
+                            counterText: '${_reviewsContent.length} / 500',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onChanged: (String value) {
+                            setState(() {
+                              _reviewsContent = value;
+                            });
+                          },
+                          validator: (String? value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Review cannot be empty!';
+                            } else if (value.length > 500) {
+                              return 'Review cannot be that long!';
                             }
-                            return AppColors.darkMode
-                                ? const Color(0xFFB64040)
-                                : AppColors.danger;
-                          }),
+                            return null;
+                          },
                         ),
-                        onPressed: _isSubmitting
-                            ? null
-                            : () {
-                                HapticFeedback.mediumImpact();
-                                Navigator.pop(context);
-                              },
-                        child: const Text(
-                          "Cancel",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
-          ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      disabledBackgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.5),
+                      foregroundColor: onPrimaryColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () {
+                            HapticFeedback.mediumImpact();
+                            _submit();
+                          },
+                    child: _isSubmitting
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: onPrimaryColor,
+                            ),
+                          )
+                        : Text(
+                            'Submit Review',
+                            style: TextStyle(
+                              color: onPrimaryColor,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

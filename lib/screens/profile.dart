@@ -6,6 +6,7 @@ import 'package:caloreat_mobile/screens/calorie.dart';
 import 'package:caloreat_mobile/screens/reviews/reviews.dart';
 import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/services/calorie_api_client.dart';
+import 'package:caloreat_mobile/widgets/policy/terms_privacy_sheet.dart';
 import 'package:caloreat_mobile/widgets/user_avatar.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -339,21 +340,8 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _showTermsNotice() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Terms & Privacy'),
-        content: const Text(
-          'Terms and privacy information is not available in the app yet.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
+    HapticFeedback.mediumImpact();
+    showTermsPrivacySheet(context);
   }
 }
 

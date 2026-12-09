@@ -4,6 +4,8 @@ import 'package:caloreat_mobile/services/auth_state.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_error_banner.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_primary_button.dart';
 import 'package:caloreat_mobile/widgets/auth/auth_text_field.dart';
+import 'package:caloreat_mobile/widgets/policy/terms_privacy_sheet.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -170,12 +172,34 @@ class _SignUpFormState extends State<SignUpForm> {
             isLoading: _isSubmitting,
             onPressed: _submit,
           ),
-          const SizedBox(height: 14),
-          Text(
-            'By signing up you agree to the Caloreat Terms of Service & '
-            'Privacy Policy.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
+          const SizedBox(height: 6),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              showTermsPrivacySheet(context);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              child: Text.rich(
+                TextSpan(
+                  text: 'By signing up you agree to the Caloreat ',
+                  children: [
+                    TextSpan(
+                      text: 'Terms of Service & Privacy Policy',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                    const TextSpan(text: '.'),
+                  ],
+                ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           ),
         ],
       ),
